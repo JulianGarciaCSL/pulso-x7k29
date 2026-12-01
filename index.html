@@ -1943,7 +1943,7 @@ button.kpi:active{transform:scale(.98)}
 .vc-hist{align-self:center}
 .vc-bases{font-size:calc(11.5px * var(--fz,1));color:var(--ink-3,#8A8F98)}
 
-/* v0.49 · el campo de simulación no ensancha la columna */
+/* v0.50 · el campo de simulación no ensancha la columna */
 .vc-t td.vc-sim{padding:4px 5px}
 .vc-in{width:66px;max-width:100%;padding:4px 5px;font-size:calc(11.5px * var(--fz,1));border-radius:7px;box-sizing:border-box}
 .vc-t td.vc-sim .vc-u{margin-left:1px}
@@ -2003,7 +2003,7 @@ button.kpi:active{transform:scale(.98)}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.49 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.50 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -4177,7 +4177,7 @@ const vcY = () => { const y = Array.isArray(S.vcY) && S.vcY.length ? S.vcY : VC_
 const mesSig = p => { const [y, m] = p.split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
 function vcArbol() {
   const dims = vcX(), ult = vcPers().h;
-  // v0.49 · El mes simulado va en el nivel Mes, dentro de cada elemento de los niveles anteriores (ej. Calidad ▶ Marca ▶ Mes:
+  // v0.50 · El mes simulado va en el nivel Mes, dentro de cada elemento de los niveles anteriores (ej. Calidad ▶ Marca ▶ Mes:
   // un "Oct · Sim" después de los meses de cada marca). Sin Mes en la apertura, va al final, arriba de todo.
   const mi = dims.indexOf('mes'), pre = mi < 0 ? [] : dims.slice(0, mi), post = mi < 0 ? dims.slice() : dims.slice(mi + 1);
   const z = () => ({ U: 0, F: 0, C: 0, L: 0, UL: 0, FL: 0, FT: 0 });
@@ -4492,6 +4492,14 @@ const store = {
 };
 const KEY_DATA = 'pulsoComercial.v1.datos';
 const KEY_UI = 'pulsoComercial.v1.ui';
+/* v0.50 · Los datos descargados pueden superar el límite del almacenamiento simple del navegador (≈5 MB):
+   en ese caso se guardan en IndexedDB, que admite mucho más. La clave sigue en el almacenamiento simple. */
+const idbDatos = (() => {
+  let db = null;
+  const abrir = () => db || (db = new Promise((ok, mal) => { try { const r = indexedDB.open('pulsoComercial', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); } catch (e) { mal(e); } }));
+  const tx = (modo, fn) => abrir().then(d => new Promise((ok, mal) => { const t = d.transaction('kv', modo), q = fn(t.objectStore('kv')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => mal(t.error); }));
+  return { get: k => tx('readonly', s => s.get(k)).catch(() => null), set: (k, v) => tx('readwrite', s => s.put(v, k)).then(() => true).catch(() => false), del: k => tx('readwrite', s => s.delete(k)).catch(() => null) };
+})();
 
 let toastT;
 function toast(msg) {
@@ -4800,7 +4808,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.49</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.50</p></div>`;
 }
 
 /* ============================================================================
@@ -4827,7 +4835,7 @@ const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(
 const diasHasta = iso => Math.round((parseISO(iso) - parseISO(hoyLocal())) / 864e5);
 /** Borra datos, sesión y clave del equipo y vuelve a la pantalla de clave. */
 function bloquearEquipo(msg, tipo) {
-  [KEY_DATA, KEY_SES, KEY_ACC, KEY_CHEQ].forEach(k => store.del(k));
+  [KEY_DATA, KEY_SES, KEY_ACC, KEY_CHEQ].forEach(k => store.del(k)); idbDatos.del(KEY_DATA);
   SES = null; SIN_DATOS = true; CLAVE_MSG = msg || ''; CLAVE_TIPO = tipo || 'bad';
   DATA = { meta: { _origen: 'Sin datos' }, usuarios: [], objetivos: [], ventas: [], maestros: {} };
   closeSheet && !$('#sheetWrap').hidden && closeSheet();
@@ -4857,7 +4865,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.49</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.50</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -4927,7 +4935,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.49</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.50</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -4967,7 +4975,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.49</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.50</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5655,7 +5663,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.49 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.50 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -5828,8 +5836,11 @@ function aplicarDatos(nuevo, origen) {
   render();
 }
 function guardar() {
-  if (DATA.meta._origen === 'Demo' && !DATA.ventas.some(esManual)) { store.del(KEY_DATA); return; }
-  if (!store.set(KEY_DATA, JSON.stringify(limpio(DATA, true)))) toast('No se pudo guardar en el dispositivo; los datos se mantienen mientras la app esté abierta.');
+  if (DATA.meta._origen === 'Demo' && !DATA.ventas.some(esManual)) { store.del(KEY_DATA); idbDatos.del(KEY_DATA); return; }
+  const txt = JSON.stringify(limpio(DATA, true));
+  if (store.set(KEY_DATA, txt)) { idbDatos.del(KEY_DATA); return; }
+  store.del(KEY_DATA);   // v0.50: no entra en el almacenamiento simple → IndexedDB
+  idbDatos.set(KEY_DATA, txt).then(ok => { if (!ok) toast('No se pudo guardar en el dispositivo; los datos se mantienen mientras la app esté abierta.'); });
 }
 /** Venta interna → fila v2 (para exportar o guardar registros manuales). */
 const ventaV2 = v => { const o = { id: v.id, fecha: v.fecha, cliente: v.cliente, marca: v.marca, categoria: v.categoria || '', producto: v.producto, gp: v.gp || '', calidad: v.calidad || '', familia: v.familia || '', sku: v.sku || '', cantidad: v.unidades, precio: v.precio }; if (v.origen) o.origen = v.origen; if (v.importe != null) o.importe = v.importe; if (v.flete) o.flete = v.flete; return o; };
@@ -6282,16 +6293,22 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
   } catch (e) { /* fuera del APK no hace nada */ }
 })();
 
-(function init() {
+(async function init() {
   try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
 aplicarLetra();
   let d = null, origen = 'Demo';
   try {
-    const raw = store.get(KEY_DATA);
+    const raw = store.get(KEY_DATA) || await idbDatos.get(KEY_DATA);
     if (raw) { const p = JSON.parse(raw); const res = normalizar(p); if (res.data.objetivos.length || res.data.ventas.length) { d = res.data; origen = (p.meta && p.meta._origen) || 'Datos guardados'; if (!esV2(p)) d.ventas.forEach((v, i) => { const o = p.ventas[i]; if (o && o.origen) v.origen = o.origen; }); } }
   } catch (e) { d = null; }
   if (REMOTO && d && !(accesoLocal() || {}).clave) d = null;          // datos sin clave guardada: se vuelve a pedir
-  if (!d && SIN_DEMO) { SIN_DATOS = true; DATA = { meta: { _origen: 'Sin datos' }, usuarios: [], objetivos: [], ventas: [], maestros: {} }; render(); return; }
+  if (!d && SIN_DEMO) {
+    SIN_DATOS = true; DATA = { meta: { _origen: 'Sin datos' }, usuarios: [], objetivos: [], ventas: [], maestros: {} };
+    // v0.50: si la clave quedó guardada pero no hay datos en el equipo, se descargan solos con esa clave (sin volver a pedirla)
+    const accG = REMOTO && accesoLocal();
+    if (accG && accG.clave) { try { const ses = JSON.parse(store.get(KEY_SES) || 'null'); if (ses && ses.usuario) SES = { rol: ses.rol, usuario: ses.usuario }; } catch (e) { SES = null; } CLAVE_MSG = 'Descargando los datos con tu clave guardada…'; CLAVE_TIPO = 'ok'; render(); const i = $('#claveIn'); if (i) i.value = accG.clave; validarClave(accG.clave).then(() => { if (!SIN_DATOS && SES) { $('#login').hidden = true; $('#login').innerHTML = ''; document.body.style.overflow = ''; render(); sincronizar(false); } }); return; }
+    render(); return;
+  }
   DATA = d || normalizar(generarDemo()).data;
   DATA.meta._origen = origen;
   buildIndex();
