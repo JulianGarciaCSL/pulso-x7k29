@@ -2003,7 +2003,7 @@ button.kpi:active{transform:scale(.98)}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.50 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.51 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -4808,7 +4808,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.50</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.51</p></div>`;
 }
 
 /* ============================================================================
@@ -4865,7 +4865,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.50</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.51</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -4900,6 +4900,7 @@ async function sincronizar(manual) {
   if (!REMOTO || SIN_DATOS || SINC) return;
   const acc = accesoLocal();
   if (!acc || !acc.clave) return bloquearEquipo('Pegá tu clave de acceso.', 'bad');
+  if (manual) REG.anotar('actualizar', '');
   SINC = true;
   const bt = $('#btnActualizar'); if (bt) bt.classList.add('girando');
   if (manual) toast('Buscando datos nuevos…');
@@ -4935,7 +4936,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.50</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.51</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -4975,7 +4976,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.50</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.51${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5002,11 +5003,13 @@ function iniciarSesion(u) {
   S.tab = 'inicio'; S.selDia = null;
   $('#login').hidden = true; $('#login').innerHTML = '';
   document.body.style.overflow = '';
+  REG.ingreso();
   render();
   window.scrollTo({ top: 0 });
   toast('Hola, ' + u.usuario.split(' ')[0]);
 }
 function cerrarSesion() {
+  REG.anotar('salida', ''); REG.enviar(true);
   SES = null; store.del(KEY_SES);
   LOGIN = { paso: 'rol', rol: null, usuario: null };
   closeSheet();
@@ -5017,6 +5020,7 @@ function sheetPerfil() {
   const zonas = opciones('zona'), clientes = opciones('cliente');
   openSheet('Mi perfil', '', `<div class="who"><span class="pic">${fotoHTML(u)}</span><b>${esc(SES.usuario)}</b><span class="pill st-neu">${SES.rol === 'aprobador' ? 'Aprobador · ve todo el equipo' : 'Vendedor'}</span></div>
     ${esVend() ? `<div class="stat3" style="grid-template-columns:1fr 1fr"><div><span class="lbl">Zonas</span><b>${zonas.length}</b><span class="lbl">${esc(zonas.join(', '))}</span></div><div><span class="lbl">Clientes</span><b>${clientes.length}</b><span class="lbl">${esc(clientes.slice(0, 4).join(', '))}${clientes.length > 4 ? '…' : ''}</span></div></div>` : ''}
+    ${REG.activo() ? '<p class="hdr-s" style="text-align:center;margin:4px 0 0">Tus ingresos y las secciones que visitás quedan registrados.</p>' : ''}
     <div class="btns"><button class="btn btn-g" id="pfSalir">${ico('logout')} Cerrar sesión</button></div>`, sh => {
     $('#pfSalir', sh).onclick = cerrarSesion;
   });
@@ -5071,6 +5075,7 @@ function render() {
   else if (t === 'vc') renderVC();
   else { renderDatos(); $('#scr-datos').insertAdjacentHTML('afterbegin', `<button class="volver" data-act="volverDatos">${ico('chevR', 'sm')}<span>Volver</span></button>`); }
   ajustarBanda(); encabezadoScroll();
+  REG.seccion(t);   // v0.51
   // Animación de carga de barras: al entrar a una solapa o cambiar mes, métrica o filtros.
   const clave = [t, S.periodo, JSON.stringify(S.rango), S.metric, JSON.stringify(S.f), S.dimA].join('|');
   if (clave !== ultimaVista) { ultimaVista = clave; animarBarras($('#scr-' + t)); }
@@ -5663,7 +5668,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.50 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.51 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6293,6 +6298,74 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
   } catch (e) { /* fuera del APK no hace nada */ }
 })();
 
+
+/* ============================================================================
+   v0.51 · REGISTRO DE ACCESOS
+   Cada ingreso, apertura de la app y cambio de sección se anota en una cola en el equipo y se
+   envía por lotes a un flujo de Power Automate, que agrega las filas a un Excel en OneDrive.
+   La dirección del flujo viaja DENTRO de los datos cifrados (meta.registro): sin la clave de
+   acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
+   ============================================================================ */
+const REG = (() => {
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.51';
+  const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
+  const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
+  let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
+  try { cola = JSON.parse(localStorage.getItem(KEY_COLA) || '[]'); if (!Array.isArray(cola)) cola = []; } catch (e) { cola = []; }
+  const guardarCola = () => { try { localStorage.setItem(KEY_COLA, JSON.stringify(cola)); } catch (e) { /* sin lugar: queda en memoria */ } };
+  const url = () => { const u = REMOTO && DATA && DATA.meta && DATA.meta.registro; return typeof u === 'string' && /^https:\/\/\S+$/.test(u) ? u : ''; };
+  const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const p2 = n => String(n).padStart(2, '0');
+  function equipo() {
+    let e = '';
+    try { e = localStorage.getItem(KEY_EQ) || ''; if (!e) { e = 'EQ-' + hex(3).toUpperCase(); localStorage.setItem(KEY_EQ, e); } } catch (x) { e = e || 'EQ-?'; }
+    return e;
+  }
+  /** APK de Android, web instalada (iPhone / PC) o navegador. */
+  function plataforma() {
+    const ua = navigator.userAgent || '';
+    if (window.Capacitor) return 'Android · app (APK)';
+    const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let inst = navigator.standalone === true;
+    try { inst = inst || matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)').matches; } catch (e) { /* sin matchMedia */ }
+    const disp = /iphone|ipod/i.test(ua) ? 'iPhone' : ios ? 'iPad' : /android/i.test(ua) ? 'Android' : /windows/i.test(ua) ? 'PC Windows' : /macintosh|mac os/i.test(ua) ? 'Mac' : 'PC';
+    return disp + (inst ? ' · web instalada' : ' · navegador');
+  }
+  function anotar(evento, detalle) {
+    if (!SES || !url()) return;
+    const d = new Date(), dia = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, hora = `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+    cola.push({ id: hex(8), fecha: dia + ' ' + hora, dia, hora, usuario: SES.usuario, rol: SES.rol, evento, detalle: detalle || '', plataforma: plataforma(), version: VER, equipo: equipo() });
+    if (cola.length > MAX) cola = cola.slice(-MAX);
+    guardarCola();
+    clearTimeout(tEnvio); tEnvio = setTimeout(() => enviar(false), 4000);
+  }
+  async function enviar(alSalir) {
+    const u = url();
+    if (!u || enviando || !cola.length || navigator.onLine === false) return;
+    enviando = true; clearTimeout(tEnvio);
+    const lote = cola.slice(0, 50), ids = new Set(lote.map(e => e.id));
+    try {
+      const body = JSON.stringify({ app: 'Pulso Comercial', eventos: lote });
+      // text/plain: el navegador no hace la consulta previa (CORS) y Power Automate lo recibe igual
+      const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body, cache: 'no-store', keepalive: !!alSalir && body.length < 60000 });
+      if (r.ok) { cola = cola.filter(e => !ids.has(e.id)); guardarCola(); if (cola.length) tEnvio = setTimeout(() => enviar(false), 1500); }
+      else tEnvio = setTimeout(() => enviar(false), 120000);   // el flujo respondió con error: se reintenta en 2 minutos
+    } catch (e) { tEnvio = setTimeout(() => enviar(false), 120000); }
+    finally { enviando = false; }
+  }
+  function seccion(tab) { if (!SES || tab === ultSec) return; ultSec = tab; anotar('seccion', NOMBRES[tab] || tab); }
+  function apertura(motivo) { ultSec = ''; anotar('apertura', motivo); }
+  function ingreso() { ultSec = ''; anotar('ingreso', ''); }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { ocultoDesde = Date.now(); enviar(true); return; }
+    if (ocultoDesde && Date.now() - ocultoDesde > REGRESO_MIN * 60000 && SES && !SIN_DATOS) { apertura('volvió a la app'); if (typeof S !== 'undefined') seccion(S.tab); }
+    ocultoDesde = 0; enviar(false);
+  });
+  window.addEventListener('pagehide', () => enviar(true));
+  window.addEventListener('online', () => enviar(false));
+  return { anotar, enviar, seccion, apertura, ingreso, activo: () => !!url(), pendientes: () => cola.length };
+})();
+
 (async function init() {
   try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
 aplicarLetra();
@@ -6306,7 +6379,7 @@ aplicarLetra();
     SIN_DATOS = true; DATA = { meta: { _origen: 'Sin datos' }, usuarios: [], objetivos: [], ventas: [], maestros: {} };
     // v0.50: si la clave quedó guardada pero no hay datos en el equipo, se descargan solos con esa clave (sin volver a pedirla)
     const accG = REMOTO && accesoLocal();
-    if (accG && accG.clave) { try { const ses = JSON.parse(store.get(KEY_SES) || 'null'); if (ses && ses.usuario) SES = { rol: ses.rol, usuario: ses.usuario }; } catch (e) { SES = null; } CLAVE_MSG = 'Descargando los datos con tu clave guardada…'; CLAVE_TIPO = 'ok'; render(); const i = $('#claveIn'); if (i) i.value = accG.clave; validarClave(accG.clave).then(() => { if (!SIN_DATOS && SES) { $('#login').hidden = true; $('#login').innerHTML = ''; document.body.style.overflow = ''; render(); sincronizar(false); } }); return; }
+    if (accG && accG.clave) { try { const ses = JSON.parse(store.get(KEY_SES) || 'null'); if (ses && ses.usuario) SES = { rol: ses.rol, usuario: ses.usuario }; } catch (e) { SES = null; } CLAVE_MSG = 'Descargando los datos con tu clave guardada…'; CLAVE_TIPO = 'ok'; render(); const i = $('#claveIn'); if (i) i.value = accG.clave; validarClave(accG.clave).then(() => { if (!SIN_DATOS && SES) { $('#login').hidden = true; $('#login').innerHTML = ''; document.body.style.overflow = ''; REG.apertura('al abrir'); render(); sincronizar(false); } }); return; }
     render(); return;
   }
   DATA = d || normalizar(generarDemo()).data;
@@ -6319,9 +6392,11 @@ aplicarLetra();
     if (!controlLocal()) return;
     if (faltaConexion()) NECESITA_CONEXION = true;
   }
+  if (SES) REG.apertura('al abrir');
   render();
   if (REMOTO) {
     sincronizar(false);
+    REG.enviar(false);   // lo que quedó pendiente de la vez anterior
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !SIN_DATOS) { if (controlLocal()) sincronizar(false); } });
   }
 })();
