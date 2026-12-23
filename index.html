@@ -1849,6 +1849,13 @@ button.kpi:active{transform:scale(.98)}
 .c-bo-line{stroke:var(--bo);stroke-width:3;stroke-dasharray:3 3;stroke-linecap:round}
 .c-bo-dot{fill:var(--bo);stroke:#fff;stroke-width:1.5}
 .ro-bo{font-size:calc(12px * var(--fz,1));font-weight:700;color:var(--bo)}
+/* v0.55 */
+.f-acc{position:sticky;top:-10px;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 -16px 10px;padding:10px 16px;background:var(--bg)}
+.f-acc .btn{height:calc(46px * var(--oz,1));font-size:calc(14px * var(--fz,1))}
+.hero-stats.con-bo{grid-template-columns:repeat(4,auto);justify-content:space-between}
+.hero-stats .bo-h span,.hero-stats .bo-h b{color:var(--bo)}
+.wa-nota{margin:-2px 0 0;text-align:center;font-size:calc(12px * var(--fz,1));font-weight:600;color:var(--muted)}
+
 /* v0.54 · Al día / Mes completo */
 .an-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dia-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:calc(12px * var(--fz,1));font-weight:700;color:var(--ink-2)}
@@ -2051,7 +2058,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.54 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.55 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -2750,6 +2757,7 @@ function fichaCliente(k, mantener) {                   // mantener: conserva los
       ${dest ? `<a class="btn btn-p" href="${dest}" target="_blank" rel="noopener">${ico('nav', 'sm')} Cómo llegar</a>` : ''}
       <button class="btn btn-wa" id="btnWa">${ico('wa', 'sm')} WhatsApp</button>
       <button class="btn btn-g" data-det-dim="cliente" data-det-key="${esc(k)}">Ver detalle de ventas</button>
+      ${enMovil() || window.Capacitor ? '' : '<p class="wa-nota">WhatsApp en la computadora: se copia la imagen. Pegala en el chat con Ctrl+V.</p>'}
     </div>`;
   S.evCli = k; if (!mantener) S.evAb = new Set();
   openSheet(k, `${zonaCorta(c.zona)} · ${c.vendedor}`, body, sh => { sh.querySelectorAll('[data-mdia]').forEach(b => { b.onclick = () => { const v = b.dataset.mdia === '1'; if (v === mapDia()) return; S.mapDia = v; guardarUI(); renderMapa(); fichaCliente(k, true); }; }); evRender(true); WA_LISTO = null; $('#btnWa', sh).onclick = ev => enviarWhatsApp(ev.currentTarget); });
@@ -2769,7 +2777,7 @@ const evNombre = (d, v) => d === 'categoria' ? ({ Cer: 'Cerámica', Por: 'Porcel
 const evClave = (v, g) => g.map(d => evNombre(d, v[d])).join(' · ');
 function evRender(anim) {
   const el = $('#evBox'); if (!el) return;
-  if (WA_LISTO) { WA_LISTO = null; const w = $('#btnWa'); if (w) w.innerHTML = `${ico('wa', 'sm')} WhatsApp`; }   // cambió lo que se ve: el PDF se arma de nuevo
+  if (WA_LISTO) { WA_LISTO = null; const w = $('#btnWa'); if (w) w.innerHTML = `${ico('wa', 'sm')} WhatsApp`; }   // cambió lo que se ve: la imagen se arma de nuevo
   const k = S.evCli, ps = perSel(), fin = ps[ps.length - 1], ini = fin.slice(0, 4) + '-01';
   const meses = []; for (let p = ini; p <= fin; p = mesMas(p, 1)) meses.push(p);
   const f = { ...S.f }; delete f.cliente; delete f.zona; delete f.vendedor;
@@ -2825,17 +2833,17 @@ function evRender(anim) {
 }
 
 
-/* ---------- v0.52 · Ficha del cliente en PDF y envío por WhatsApp ----------
-   Se dibuja la ficha tal como está en pantalla (con los meses desplegados), sin botones, en un PDF de una página.
-   APK: abre WhatsApp con el PDF ya adjunto. iPhone y Android web: menú Compartir con el PDF adjunto (se elige WhatsApp).
-   Computadora: descarga el PDF y abre WhatsApp Web para adjuntarlo. Sin librerías ni servicios externos. */
-async function pdfDeFicha() {
+/* ---------- Ficha del cliente como imagen y envío por WhatsApp (v0.52 · JPG desde v0.55) ----------
+   Se dibuja la ficha tal como está en pantalla (con los meses desplegados), sin botones, en una imagen JPG.
+   APK: abre WhatsApp con la imagen ya adjunta. iPhone y Android web: menú Compartir con la imagen (se elige WhatsApp).
+   Computadora: copia la imagen (se pega en el chat con Ctrl+V), la descarga y abre WhatsApp Web. Sin librerías ni servicios externos. */
+async function fichaEnLienzo() {
   const caja = document.createElement('div');
-  caja.className = 'pdf-caja';
+  caja.className = 'ficha-caja';
   caja.setAttribute('aria-hidden', 'true');
   caja.style.cssText = 'position:absolute;left:-10000px;top:0;width:460px;pointer-events:none';
   const est = document.createElement('style');
-  est.textContent = '.pdf-caja *{animation:none!important;transition:none!important}';
+  est.textContent = '.ficha-caja *{animation:none!important;transition:none!important}';
   const c = $('#sheet').cloneNode(true);
   c.style.cssText = 'transform:none;max-height:none;max-width:none;width:460px;overflow:visible;position:static;border-radius:0;padding:20px;box-shadow:none';
   c.querySelectorAll('.dia-fila,.btns,.close,.grab,.ev-ubic,.ev-mix,.ev-tip').forEach(x => x.remove());
@@ -2847,14 +2855,13 @@ async function pdfDeFicha() {
   caja.append(est, c); document.body.appendChild(caja);
   try {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const R0 = c.getBoundingClientRect(), ESC = Math.min(2.5, 16000 / R0.height), W = Math.round(R0.width * ESC), H = Math.round(R0.height * ESC);
+    const R0 = c.getBoundingClientRect(), ESC = Math.min(2.5, Math.sqrt(16e6 / (R0.width * R0.height))),   // tope de tamaño de lienzo en iPhone
+       W = Math.round(R0.width * ESC), H = Math.round(R0.height * ESC);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.scale(ESC, ESC); g.translate(-R0.left, -R0.top);
     await pintarNodo(g, c);
-    const bin = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), jpg = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
-    return pdfDeImagen(jpg, W, H, R0.width * 0.75, R0.height * 0.75);
+    return cv;
   } finally { caja.remove(); }
 }
 /** Dibuja un elemento y sus hijos en el lienzo: fondos, bordes, recortes, íconos y textos en su posición real. */
@@ -2905,56 +2912,44 @@ async function pintarSVG(g, el, r) {
   await new Promise(ok => { im.onload = ok; im.onerror = ok; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(k)); });
   if (im.naturalWidth) g.drawImage(im, r.left, r.top, r.width, r.height);
 }
-/** PDF mínimo de una página con la imagen a página completa. */
-function pdfDeImagen(jpg, iw, ih, w, h) {
-  const enc = s => new TextEncoder().encode(s), partes = [], pos = []; let n = 0;
-  const add = x => { const u = typeof x === 'string' ? enc(x) : x; partes.push(u); n += u.length; };
-  const obj = (i, ...x) => { pos[i] = n; add(i + ' 0 obj\n'); x.forEach(add); add('\nendobj\n'); };
-  const cont = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} 0 0 cm /Im0 Do Q`;
-  add('%PDF-1.4\n');
-  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w.toFixed(2)} ${h.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  obj(4, `<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
-  obj(5, `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`);
-  const x = n;
-  add('xref\n0 6\n0000000000 65535 f \n' + [1, 2, 3, 4, 5].map(i => String(pos[i]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
-  return new Blob(partes, { type: 'application/pdf' });
-}
 function descargarBlob(blob, nombre) {
   const u = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 30000);
 }
-let WA_LISTO = null;                                     // PDF ya armado cuando el navegador pide un segundo toque
+const aBlob = (cv, tipo) => new Promise((ok, mal) => cv.toBlob(b => b ? ok(b) : mal(new Error('No se pudo armar la imagen')), tipo, 0.92));
+const enMovil = () => /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let WA_LISTO = null;                                     // imagen ya armada cuando el navegador pide un segundo toque
 async function enviarWhatsApp(bt) {
   const k = S.evCli, rot = s => { bt.innerHTML = `${ico('wa', 'sm')} ${s}`; };
-  const nombre = 'Pulso_' + String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) + '_' + IDX.corte + '.pdf';
+  const nombre = 'Pulso_' + String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) + '_' + IDX.corte + '.jpg';
   const Cap = window.Capacitor, nativa = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
-  const movil = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  bt.disabled = true; rot('Armando el PDF…');
+  const movil = enMovil();
+  bt.disabled = true; rot('Armando la imagen…');
   try {
-    const blob = WA_LISTO || await pdfDeFicha(); WA_LISTO = null;
+    const lienzo = WA_LISTO ? null : await fichaEnLienzo(), blob = WA_LISTO || await aBlob(lienzo, 'image/jpeg'); WA_LISTO = null;
     if (nativa) {
       const P = Cap.Plugins && Cap.Plugins.PulsoWhatsApp;
       const b64 = await new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1]); f.onerror = () => mal(f.error); f.readAsDataURL(blob); });
       if (!P) throw new Error('Para enviar por WhatsApp hace falta instalar el APK nuevo.');
       await P.enviar({ nombre, datos: b64 });
     } else {
-      const file = new File([blob], nombre, { type: 'application/pdf' });
+      const file = new File([blob], nombre, { type: 'image/jpeg' });
       if (movil && navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file] }); }
         catch (e) {
-          if (e.name === 'NotAllowedError') { WA_LISTO = blob; bt.disabled = false; rot('PDF listo · tocá para enviarlo'); return; }
+          if (e.name === 'NotAllowedError') { WA_LISTO = blob; bt.disabled = false; rot('Imagen lista · tocá para enviarla'); return; }
           if (e.name !== 'AbortError') throw e;
         }
       } else {
+        let copiada = false;
+        if (!movil && lienzo && navigator.clipboard && window.ClipboardItem) try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': await aBlob(lienzo, 'image/png') })]); copiada = true; } catch (e) { /* sin permiso: queda la descarga */ }
         descargarBlob(blob, nombre);
         const v = window.open(movil ? 'https://wa.me/' : 'https://web.whatsapp.com/', '_blank'); if (v) v.opener = null;
-        toast('PDF descargado: adjuntalo en el chat de WhatsApp');
+        toast(copiada ? 'Imagen copiada: pegala en el chat con Ctrl+V' : 'Imagen descargada: adjuntala en el chat de WhatsApp');
       }
     }
-  } catch (e) { toast(e && e.message || 'No se pudo armar el PDF'); }
+  } catch (e) { toast(e && e.message || 'No se pudo armar la imagen'); }
   bt.disabled = false; rot('WhatsApp');
 }
 
@@ -5057,7 +5052,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.54</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.55</p></div>`;
 }
 
 /* ============================================================================
@@ -5114,7 +5109,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.54</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.55</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5185,7 +5180,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.54</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.55</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5226,7 +5221,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.54${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.55${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5520,7 +5515,7 @@ function heroHTML(a, cal, e) {
     const pr = proyeccionSel(S.f, m, a, cal);
     marker = cal.closed ? 1 : pr && e.obj ? Math.min(1, pr.fin / e.obj) : null;
     const rp = esRango() ? realPrevSel(S.f, m) : 0;
-    stats = [['Vendido', fmtMetric(e.real)], ['Objetivo', fmtMetric(e.obj)],
+    stats = [['Vendido', fmtMetric(e.real)], ...(a.bU ? [['BO', fmtMetric(a.bU), 'bo-h']] : []), ['Objetivo', fmtMetric(e.obj)],
       esRango() ? ['Vs. ' + lblPrev(), rp ? fmtDelta(e.real / rp - 1) : '—'] : [cal.closed ? 'Días hábiles' : 'Proyección', cal.closed ? String(cal.total) : pr ? fmtMetric(pr.fin) : '—']];
     foot = cal.future ? 'El mes todavía no empezó.'
       : cal.closed ? `<span class="mk"></span>Marca = 100% del objetivo${esRango() ? ' · ' + esc(lblPrev()) + ' a la misma fecha: ' + fmtMetric(rp) : ''}${r == null ? '' : ' · ' + fmtPP(r - 1) + ' vs. objetivo'}`
@@ -5529,7 +5524,7 @@ function heroHTML(a, cal, e) {
   return `<div class="hero">
     <div class="hero-top"><span class="hero-lbl">${esc(METRIC_NAME[m])} · ${esc(lblSel())}</span>${pillH}</div>
     <div class="gauge">${gaugeSVG(t, marker, a.bU && e.obj ? (e.real + a.bU) / e.obj : null)}<div class="gauge-c"><div class="gauge-v">${big}</div><div class="gauge-s">${sub}</div>${a.bU && e.obj ? `<div class="gauge-bo"><i></i>con BO ${fmtPct((e.real + a.bU) / e.obj, 0)}</div>` : ''}</div></div>
-    <div class="hero-stats">${stats.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+    <div class="hero-stats${a.bU ? ' con-bo' : ''}">${stats.map(([l, v, c]) => `<div${c ? ` class="${c}"` : ''}><span>${l}</span><b>${v}</b></div>`).join('')}</div>
     <div class="hero-foot">${foot}</div>
     ${a.bU ? `<div class="hero-foot" style="margin-top:6px"><span class="mk" style="background:var(--bo)"></span>BO (pedidos pendientes) +${fmtUc(a.bU)} · con BO ${fmtMetric(e.real + a.bU)}${e.obj ? ' · ' + fmtPct((e.real + a.bU) / e.obj, 0) + ' del objetivo' : ''} · extraído ${esc(boFechaTxt())}</div>` : ''}
     ${a.mN && m !== 'precio' ? `<div class="hero-foot" style="margin-top:6px"><span class="mk" style="background:#F2C27A"></span>Incluye simulación: +${m === 'fact' ? fmtMoney(a.mF) : fmtUc(a.mU)} (${a.mN} registro${a.mN > 1 ? 's' : ''} manual${a.mN > 1 ? 'es' : ''})</div>` : ''}
@@ -5931,7 +5926,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.54 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.55 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6199,8 +6194,8 @@ function sheetFiltros() {
       <div class="fops">${ops.map(v => `<label><input type="checkbox" value="${esc(v)}"${cur.includes(v) ? ' checked' : ''}><span>${esc(nom(v))}</span></label>`).join('')}</div>
       <div class="fops-act"><button type="button" data-fsel="todos">Marcar todos</button><button type="button" data-fsel="ninguno">Quitar selección</button><span class="fna"></span></div></details>`;
   };
-  openSheet('Filtros', 'Marcá uno o varios valores · se aplican a Inicio, Análisis, Equipo y Mapa', `<div class="fsels">${['canalTipo', 'canalDist', 'zona', 'vendedor', 'cliente', 'marca', 'categoria', 'producto', 'calidad', 'familia'].filter(k => !['calidad', 'familia', 'canalDist', 'canalTipo'].includes(k) || opciones(k).length).map(campo).join('')}</div>
-    <div class="btns"><button class="btn btn-p" id="fAplicar">Aplicar filtros</button><button class="btn btn-g" id="fLimpiar">Limpiar todo</button></div>`, sh => {
+  openSheet('Filtros', 'Marcá uno o varios valores · se aplican a Inicio, Análisis, Equipo y Zonas', `<div class="f-acc"><button class="btn btn-p" id="fAplicar">Aplicar filtros</button><button class="btn btn-g" id="fLimpiar">Limpiar todo</button></div>
+    <div class="fsels">${['canalTipo', 'canalDist', 'zona', 'vendedor', 'cliente', 'marca', 'categoria', 'producto', 'calidad', 'familia'].filter(k => !['calidad', 'familia', 'canalDist', 'canalTipo'].includes(k) || opciones(k).length).map(campo).join('')}</div>`, sh => {
     const resumen = d => { const k = d.dataset.k, v = [...d.querySelectorAll('.fops input:checked')].map(x => x.value); d.querySelector('.fv').textContent = v.length ? txtF(k, v) : 'Todos'; };
     const actual = () => { const f = {}; sh.querySelectorAll('.fsel').forEach(d => { const v = [...d.querySelectorAll('.fops input:checked')].map(x => x.value); if (v.length) f[d.dataset.k] = v.length === 1 ? v[0] : v; }); if (esVend()) f.vendedor = SES.usuario; return f; };
     // Cascada: cada lista muestra solo los valores compatibles con lo marcado en las demás
@@ -6576,7 +6571,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.54';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.55';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6640,7 +6635,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.54', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.55', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
@@ -6716,7 +6711,7 @@ const TOUR = (() => {
       luego: { sel: () => $('#scr-equipo .rows > li'), t: 'Una fila por persona', x: 'El anillo es el % logrado. Tocando una fila ves sus clientes y productos.' } },
     { k: 'zonas', tab: () => esVend() ? 'analisis' : 'equipo', sel: tab('mapa'), t: 'Zonas: tus clientes en el mapa', x: 'Quién crece, quién cae y quién dejó de comprar.', a: 'Tocá Zonas', ok: () => S.tab === 'mapa' },
     { k: 'cliente', tab: 'mapa', si: conMapa, sel: () => $('#mapLista .map-row'), t: 'Abrí la ficha de un cliente', x: 'Debajo del mapa está la lista. Cada cliente tiene su propia ficha.', a: 'Tocá este cliente', ok: () => hoja() && !!$('#btnWa'),
-      luego: { sel: () => $('#sheet .btns'), t: 'Listo para salir a la calle', x: '“Cómo llegar” abre el mapa. “WhatsApp” arma un PDF de la ficha para enviarlo.' } },
+      luego: { sel: () => $('#sheet .btns'), t: 'Listo para salir a la calle', x: '“Cómo llegar” abre el mapa. “WhatsApp” envía la ficha como imagen.' } },
     { k: 'opciones', tab: 'mapa', arriba: 1, sel: () => $('#btnActualizar'), t: 'Opciones', x: 'El engranaje guarda los ajustes de la app.', a: 'Tocá el engranaje', ok: () => hoja() && !!$('#sheet .aj'),
       luego: { sel: () => $('#sheet [data-act="tutorial"]'), t: 'El tutorial queda acá', x: () => `${hayBO() ? 'En esta lista también ves los pedidos pendientes, ' : 'En esta lista también '}cambiás el tamaño de la letra y actualizás los datos.`, b: 'Terminar' } },
   ];
