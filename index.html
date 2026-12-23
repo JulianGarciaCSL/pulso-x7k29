@@ -1849,6 +1849,14 @@ button.kpi:active{transform:scale(.98)}
 .c-bo-line{stroke:var(--bo);stroke-width:3;stroke-dasharray:3 3;stroke-linecap:round}
 .c-bo-dot{fill:var(--bo);stroke:#fff;stroke-width:1.5}
 .ro-bo{font-size:calc(12px * var(--fz,1));font-weight:700;color:var(--bo)}
+/* v0.54 · Al día / Mes completo */
+.an-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dia-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:calc(12px * var(--fz,1));font-weight:700;color:var(--ink-2)}
+.dia-seg{flex:none}.dia-seg button{white-space:nowrap;min-height:34px}
+.map-vars{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.map-vars .bo-t{font-size:calc(12px * var(--fz,1));font-variant-numeric:tabular-nums}
+.stat3 small.bo-t{color:#2F7CAB}
+
 /* ---------- v0.53 · Tutorial guiado ---------- */
 .tour{position:fixed;inset:0;z-index:110;pointer-events:none;font-family:var(--ff)}
 .tour-b{position:absolute;inset:0;pointer-events:auto;touch-action:none}
@@ -2043,7 +2051,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.53 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.54 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -2366,7 +2374,7 @@ let MAPA = null;                          // { map, capas, encuadre, sel, lista 
 const MAPA_UI = { lista: 'todos', color: 'estado', zona: null, sinN: null, activo: false, vend: null };
 const TEND = {
   sube: { k: 'good', t: 'Creciendo' }, cae: { k: 'bad', t: 'En caída' }, igual: { k: 'neu', t: 'Estable' },
-  sin: { k: 'sin', t: 'Sin compra' }, nuevo: { k: 'neu', t: 'Sin historia' },
+  sin: { k: 'sin', t: 'Sin compra' }, nuevo: { k: 'neu', t: 'Sin historia' }, sinBase: { k: 'neu', t: 'Sin base a la fecha' },
   pend: { k: 'neu', t: 'Aún sin compra en el mes' },
 };
 /** Mes contra el que se mide "sin compra" (v0.31): el último del período elegido; si es el mes en curso
@@ -2390,10 +2398,10 @@ const colorVar = k => getComputedStyle(document.documentElement).getPropertyValu
 
 /** Una fila por cliente de la cartera: venta del mes, promedio de 3 meses previos, tendencia, ubicación. */
 function clientesMapa() {
-  const cal = calendario(S.periodo), m = S.metric === 'unid' ? 'unid' : 'fact';
-  const i = IDX.periodos.indexOf(S.periodo);
-  // Un mes: vs. promedio de los 3 meses previos. Varios meses: vs. el período anterior equivalente (a la misma fecha).
-  const prev = esRango() ? perSelPrev() : IDX.periodos.slice(Math.max(0, i - 3), Math.max(0, i));
+  const m = S.metric === 'unid' ? 'unid' : 'fact';
+  // Un mes: vs. promedio de los 3 meses previos. Varios meses: vs. el período anterior equivalente. v0.54: a la misma
+  // fecha (venta real hasta ese día) o completo, según el botón de la ficha.
+  const enRef = enReferencia(mapDia()), enHist = enReferencia(false), fx = factorPrev();
   const fV = { ...S.f }; delete fV.cliente;            // el filtro de cliente solo resalta
   const g = geoDatos();
   const filas = new Map();
@@ -2404,7 +2412,7 @@ function clientesMapa() {
     if (S.f.canalTipo && !enF(c.canalTipo, S.f.canalTipo)) return;
     if (S.f.vendedor && !enF(c.vendedor, S.f.vendedor)) return;
     if (S.f.cliente && !enF(k, S.f.cliente)) return;
-    filas.set(k, { k, zona: c.zona, vendedor: c.vendedor, vcod: c.vendCod || iniciales(c.vendedor || ''), val: 0, bo: 0, prev: 0, ult: null, marcas: new Map(), cds: [], suc: [], pos: null, pers: new Set() });
+    filas.set(k, { k, zona: c.zona, vendedor: c.vendedor, vcod: c.vendCod || iniciales(c.vendedor || ''), val: 0, bo: 0, hist: 0, prev: 0, ult: null, marcas: new Map(), cds: [], suc: [], pos: null, pers: new Set() });
   });
   for (const v of DATA.ventas) {
     const r = filas.get(v.cliente);
@@ -2414,21 +2422,20 @@ function clientesMapa() {
     const x = m === 'unid' ? v.unidades : fv(v);
     if (x > 0) r.pers.add(v._p);
     if (enSel(v._p)) { r.val += x; r.marcas.set(v.marca, (r.marcas.get(v.marca) || 0) + x); }
-    else if (esRango() ? enPrevComparable(v, prev) : prev.includes(v._p)) r.prev += esRango() ? x : x / prev.length;
+    else if (enHist(v)) { r.hist += x; if (enRef(v)) r.prev += x * fx; }
   }
   for (const b of boItems(SEL, { marca: fV.marca, categoria: fV.categoria, producto: fV.producto, calidad: fV.calidad, familia: fV.familia })) { const r = filas.get(b.cliente); if (r) r.bo += b.unidades; }   // v0.52
   g.cds.forEach(p => { const r = filas.get(p.cliente); if (r) r.cds.push(p); });
   g.suc.forEach(p => { const r = filas.get(p.cliente); if (r) r.suc.push(p); });
   const ref = mesRefSin();
-  const avance = esRango() || cal.closed || cal.future ? 1 : Math.max(0.05, proporcionEsperada(curvaHistorica(S.periodo, S.f), cal.elapsed / cal.total, m));
   filas.forEach(r => {
     if (r.cds.length) r.pos = [r.cds[0].lat, r.cds[0].lon];
     else if (r.suc.length) r.pos = [r.suc.reduce((t, p) => t + p.lat, 0) / r.suc.length, r.suc.reduce((t, p) => t + p.lon, 0) / r.suc.length];
-    const esperado = r.prev * avance;
-    r.var = esperado > 0 ? r.val / esperado - 1 : null;
+    r.var = r.prev > 0 ? r.val / r.prev - 1 : null;
+    r.varBo = r.bo && r.prev > 0 ? (r.val + r.bo) / r.prev - 1 : null;   // v0.54: contando los pedidos pendientes
     // Meses seguidos sin compra contados desde el mes de referencia (1, 2 o 3 = 3 o más)
     r.sinN = r.val > 0 || r.pers.has(ref) ? 0 : r.pers.has(mesMas(ref, -1)) ? 1 : r.pers.has(mesMas(ref, -2)) ? 2 : 3;
-    r.tend = r.sinN ? TEND.sin : r.val <= 0 ? TEND.pend : r.var == null ? TEND.nuevo : r.var >= 0.1 ? TEND.sube : r.var <= -0.1 ? TEND.cae : TEND.igual;
+    r.tend = r.sinN ? TEND.sin : r.val <= 0 ? TEND.pend : r.var == null ? (r.hist > 0 ? TEND.sinBase : TEND.nuevo) : r.var >= 0.1 ? TEND.sube : r.var <= -0.1 ? TEND.cae : TEND.igual;
   });
   return [...filas.values()].sort((a, b) => (b.val + b.bo) - (a.val + a.bo));
 }
@@ -2563,7 +2570,7 @@ function dibujarMapa(cli) {
       radius: sin ? 7 : 7 + 19 * Math.sqrt((c.val + c.bo) / max), _r: sin ? 7 : 7 + 19 * Math.sqrt((c.val + c.bo) / max), weight: sin ? 2 : 1.5, color: sin ? col.sin : '#fff',
       fillColor: col[c.tend.k] || col.neu, fillOpacity: sin ? 0.12 : 0.78, dashArray: sin ? '3 3' : null, className: 'map-cli',
     });
-    mk.bindTooltip(`<b>${esc(c.k)}</b><br>${sin ? (c.ult ? 'Última compra ' + esc(fechaCorta(c.ult)) : 'Sin compras') : c.tend === TEND.pend ? 'Aún sin compra en el mes' : esc(fmtMetric(c.val, S.metric === 'unid' ? 'unid' : 'fact'))}${c.var != null && !sin ? ' · ' + fmtDelta(c.var, 0) : ''}${c.bo ? '<br><span class="bo-t">+BO ' + esc(fmtUc(c.bo)) + '</span>' : ''}`, { direction: 'top', offset: [0, -6] });
+    mk.bindTooltip(`<b>${esc(c.k)}</b><br>${sin ? (c.ult ? 'Última compra ' + esc(fechaCorta(c.ult)) : 'Sin compras') : c.tend === TEND.pend ? 'Aún sin compra en el mes' : esc(fmtMetric(c.val, S.metric === 'unid' ? 'unid' : 'fact'))}${c.var != null && !sin ? ' · ' + fmtDelta(c.var, 0) : ''}${c.bo ? '<br><span class="bo-t">+BO ' + esc(fmtUc(c.bo)) + (c.varBo != null ? ' · ' + fmtDelta(c.varBo, 0) : '') + '</span>' : ''}`, { direction: 'top', offset: [0, -6] });
     mk.on('click', ev => { L.DomEvent.stopPropagation(ev); fichaCliente(c.k); });
     mk.addTo(capas.cli);
     MAPA.marcas.set(c.k, mk);
@@ -2584,13 +2591,14 @@ function coloresVend() {
   const vends = [...new Set([...vendDe.values()])];
   return { vendDe, vends, colV: v => COL_VEND[vends.indexOf(v) % COL_VEND.length] || '#8A9099' };
 }
-/** Texto de la comparación del mapa (v0.31): vs. prom. de los 3 meses previos a igual avance del mes. */
+/** Texto de la comparación del mapa: vs. prom. de los 3 meses previos, al mismo día o completos (v0.54). */
 function lblVsMapa() {
-  if (esRango()) return `vs. ${lblPrev()} a la misma fecha`;
-  const i = IDX.periodos.indexOf(S.periodo), ps = IDX.periodos.slice(Math.max(0, i - 3), Math.max(0, i));
+  const cola = mapDia() ? ` al día ${diaRef()}` : hayDia() ? ' · mes completo' : '';
+  if (esRango()) return `vs. ${lblPrev()}${cola}`;
+  const ps = persPrevCompletos();
   if (!ps.length) return 'sin meses previos para comparar';
-  const n = p => perLabel(p).corto, cal = calendario(S.periodo);
-  return `vs. prom. ${ps.length === 1 ? n(ps[0]) : n(ps[0]) + '–' + n(ps[ps.length - 1])}${cal.closed ? '' : ' a igual avance del mes'}`;
+  const n = p => perLabel(p).corto;
+  return `vs. prom. ${ps.length === 1 ? n(ps[0]) : n(ps[0]) + '–' + n(ps[ps.length - 1])}${cola}`;
 }
 function encuadrar() {
   const pts = [];
@@ -2645,7 +2653,7 @@ function resumenMapa(cli) {
     h += `<div class="map-alert map-sin"><button class="alert-row" data-mlis="sin"><span class="ai warn">${ico('alert', 'sm')}</span><span class="grow"><b>${sin.length} cliente${sin.length === 1 ? '' : 's'} sin compra en ${esc(perLabel(mesRefSin()).mes.toLowerCase())}</b></span>${ico('chevR', 'sm')}</button>
       <div class="sin-seg">${[1, 2, 3].map(k => `<button data-msin="${k}" aria-pressed="${MAPA_UI.lista === 'sin' && MAPA_UI.sinN === k}"${n(k) ? '' : ' disabled'}><b>${n(k)}</b><span>${SIN_SEG[k]}</span></button>`).join('')}</div></div>`;
   }
-  if (cae.length) h += `<button class="alert-row map-alert" data-mlis="cae"><span class="ai bad">${ico('down', 'sm')}</span><span class="grow"><b>${cae.length} en caída contra su promedio</b><small>Compran 10 % o menos que sus 3 meses anteriores, a igual avance del mes</small></span>${ico('chevR', 'sm')}</button>`;
+  if (cae.length) h += `<button class="alert-row map-alert" data-mlis="cae"><span class="ai bad">${ico('down', 'sm')}</span><span class="grow"><b>${cae.length} en caída contra su promedio</b><small>Compran al menos 10 % menos · ${esc(lblVsMapa())}</small></span>${ico('chevR', 'sm')}</button>`;
   if (sinPos) h += `<p class="map-nota">${sinPos} cliente${sinPos === 1 ? '' : 's'} sin ubicación: no ${sinPos === 1 ? 'tiene' : 'tienen'} sucursal ni centro de distribución cargado.</p>`;
   el.innerHTML = h ? `<div class="stack map-res">${h}</div>` : '';
 }
@@ -2665,8 +2673,8 @@ function filaMapa(c, max, m, colV) {
   const vr = sin || t === TEND.pend || c.var == null ? '' : fmtDelta(c.var, 0);
   const zc = sin && colV ? colV(c.vendedor) : '';
   return `<li class="arow map-arow">${zc ? '' : icoTend(t)}<button class="arow-b map-row ${MAPA.sel === c.k ? 'on' : ''}" data-mcli="${esc(c.k)}">
-    <div class="abar"${zc ? ` style="background:${hexA(zc, 0.26)}"` : ''}>${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%"><i style="width:${tot ? ((1 - c.bo / tot) * 100).toFixed(2) : 100}%;background:var(--accent)"></i>${c.bo ? `<i style="width:${(c.bo / tot * 100).toFixed(2)}%;background:var(--bo)"></i>` : ''}${inner}</div></div>${c.bo ? `<div class="arow-bo">Facturado ${esc(fmtUc(sin ? 0 : c.val))} · <span class="bo-t">+BO ${esc(fmtUc(c.bo))}</span></div>` : ''}</button>
-    ${zc ? `<span class="map-zn" style="color:${zc}" title="${esc(c.zona)}"><span>${esc(zonaCorta(c.zona))}</span></span>` : `<span class="map-var ${vr ? (c.var >= 0 ? 'pos' : 'neg') : ''}">${vr || (sin ? '' : '—')}</span>`}</li>`;
+    <div class="abar"${zc ? ` style="background:${hexA(zc, 0.26)}"` : ''}>${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%"><i style="width:${tot ? ((1 - c.bo / tot) * 100).toFixed(2) : 100}%;background:var(--accent)"></i>${c.bo ? `<i style="width:${(c.bo / tot * 100).toFixed(2)}%;background:var(--bo)"></i>` : ''}${inner}</div></div>${c.bo ? `<div class="arow-bo">Facturado ${esc(fmtUc(sin ? 0 : c.val))} · <span class="bo-t">+BO ${esc(fmtUc(c.bo))}${zc && c.varBo != null ? ' · ' + fmtDelta(c.varBo, 0) : ''}</span></div>` : ''}</button>
+    ${zc ? `<span class="map-zn" style="color:${zc}" title="${esc(c.zona)}"><span>${esc(zonaCorta(c.zona))}</span></span>` : `<span class="map-vars"><span class="map-var ${vr ? (c.var >= 0 ? 'pos' : 'neg') : ''}">${vr || (sin ? '' : '—')}</span>${c.varBo != null ? `<span class="bo-t" title="Contando el back order">${fmtDelta(c.varBo, 0)}</span>` : ''}</span>`}</li>`;
 }
 function listaMapa() {
   if (!MAPA || !MAPA.cli) return;
@@ -2698,7 +2706,7 @@ function listaMapa() {
   $('#mapListT').textContent = 'Clientes · ' + alcance + (MAPA_UI.vend ? ' · ' + (MAPA.cli.find(c => c.vendedor === MAPA_UI.vend) || {}).vcod : '');
   $('#mapListS').textContent = f === 'sin'
     ? `${rows.length} sin compra${MAPA_UI.sinN ? ' hace ' + SIN_SEG[MAPA_UI.sinN] : ''} · contado desde ${perLabel(mesRefSin()).mes.toLowerCase()}`
-    : `${rows.length} cliente${rows.length === 1 ? '' : 's'} · ${METRIC_NAME[m].toLowerCase()} de ${lblSel().toLowerCase()} · variación ${lblVsMapa()}${rows.some(c => c.bo) ? ' (sobre lo facturado)' : ''}`;
+    : `${rows.length} cliente${rows.length === 1 ? '' : 's'} · ${METRIC_NAME[m].toLowerCase()} de ${lblSel().toLowerCase()} · variación ${lblVsMapa()}${rows.some(c => c.bo) ? ' (en celeste, con back order)' : ''}`;
   $$('#mapFiltro button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mlis === f)));
   $$('#mapRes [data-msin]').forEach(b => b.setAttribute('aria-pressed', String(f === 'sin' && MAPA_UI.sinN === +b.dataset.msin)));
   let h = '';
@@ -2725,15 +2733,15 @@ function irACliente(k) {
   $('#mapBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 /** Ficha del cliente: venta, tendencia, última compra, marcas, puntos y "Cómo llegar". */
-function fichaCliente(k) {
+function fichaCliente(k, mantener) {                   // mantener: conserva los meses desplegados al cambiar Al día / Mes completo
   const c = MAPA && MAPA.cli.find(x => x.k === k);
   if (!c) return;
   MAPA.sel = k;
   const m = S.metric === 'unid' ? 'unid' : 'fact', sin = c.tend.k === 'sin';
   const dest = c.pos ? `https://www.google.com/maps/dir/?api=1&destination=${c.pos[0].toFixed(5)},${c.pos[1].toFixed(5)}` : '';
-  const body = `<div class="stat3">
+  const body = `${hayDia() ? `<div class="dia-fila"><span>Comparar meses</span>${segDia('data-mdia', mapDia())}</div>` : ''}<div class="stat3">
       <div><span class="lbl">${esc(METRIC_NAME[m])}</span><b>${c.bo ? esc(fmtMetric((sin ? 0 : c.val) + c.bo, m)) : sin ? '—' : esc(fmtMetric(c.val, m))}</b><small>${esc(lblSel())}</small>${c.bo ? `<small class="bo-t">incluye BO ${esc(fmtUc(c.bo))}</small>` : ''}</div>
-      <div><span class="lbl">Vs. 3 meses</span><b>${sin ? '—' : c.var == null ? '—' : fmtDelta(c.var, 0)}</b><span class="pill st-${c.tend.k === 'sin' ? 'neu' : c.tend.k}">${esc(c.tend.t)}</span></div>
+      <div><span class="lbl">${esRango() ? 'Vs. anterior' : 'Vs. 3 meses'}</span><b>${sin ? '—' : c.var == null ? '—' : fmtDelta(c.var, 0)}</b>${c.varBo != null ? `<small class="bo-t">con BO ${fmtDelta(c.varBo, 0)}</small>` : ''}${hayDia() ? `<small>${mapDia() ? 'al día ' + diaRef() : 'mes completo'}</small>` : ''}<span class="pill st-${c.tend.k === 'sin' ? 'neu' : c.tend.k}">${esc(c.tend.t)}</span></div>
       <div><span class="lbl">Última compra</span><b>${c.ult ? esc(fechaCorta(c.ult)) : '—'}</b><small>${c.ult ? esc(Math.round((parseISO(IDX.corte) - parseISO(c.ult)) / 864e5) + ' días') : 'sin compras'}</small></div>
     </div>
     ${c.pos ? `<button class="ev-ubic" data-mubic="${esc(k)}">${ico('pin', 'sm')} Ver ubicación</button>` : ''}
@@ -2743,8 +2751,8 @@ function fichaCliente(k) {
       <button class="btn btn-wa" id="btnWa">${ico('wa', 'sm')} WhatsApp</button>
       <button class="btn btn-g" data-det-dim="cliente" data-det-key="${esc(k)}">Ver detalle de ventas</button>
     </div>`;
-  S.evCli = k; S.evAb = new Set();
-  openSheet(k, `${zonaCorta(c.zona)} · ${c.vendedor}`, body, sh => { evRender(true); WA_LISTO = null; $('#btnWa', sh).onclick = ev => enviarWhatsApp(ev.currentTarget); });
+  S.evCli = k; if (!mantener) S.evAb = new Set();
+  openSheet(k, `${zonaCorta(c.zona)} · ${c.vendedor}`, body, sh => { sh.querySelectorAll('[data-mdia]').forEach(b => { b.onclick = () => { const v = b.dataset.mdia === '1'; if (v === mapDia()) return; S.mapDia = v; guardarUI(); renderMapa(); fichaCliente(k, true); }; }); evRender(true); WA_LISTO = null; $('#btnWa', sh).onclick = ev => enviarWhatsApp(ev.currentTarget); });
   $$('#mapLista .map-row').forEach(b => b.classList.toggle('on', b.dataset.mcli === k));
 }
 
@@ -2765,12 +2773,13 @@ function evRender(anim) {
   const k = S.evCli, ps = perSel(), fin = ps[ps.length - 1], ini = fin.slice(0, 4) + '-01';
   const meses = []; for (let p = ini; p <= fin; p = mesMas(p, 1)) meses.push(p);
   const f = { ...S.f }; delete f.cliente; delete f.zona; delete f.vendedor;
+  const D = mapDia() ? diaRef() : 0;                     // v0.54: cada mes hasta el mismo día
   const grupos = evGrupos(), g0 = grupos[0];
   // árbol por mes: { t, hijos: Map }
   const nodo = () => ({ t: 0, b: 0, hijos: new Map() });   // t = facturado + BO · b = solo BO
   const porMes = new Map(meses.map(p => [p, nodo()])), tot0 = new Map();
   for (const v of DATA.ventas) {
-    if (v.cliente !== k || !ventaOK(v) || !porMes.has(v._p) || !match(v, f)) continue;
+    if (v.cliente !== k || !ventaOK(v) || !porMes.has(v._p) || !match(v, f) || (D && +v.fecha.slice(8, 10) > D)) continue;
     const u = v.unidades; let n = porMes.get(v._p); n.t += u;
     grupos.forEach(g => { const kk = evClave(v, g); if (!n.hijos.has(kk)) n.hijos.set(kk, nodo()); n = n.hijos.get(kk); n.t += u; });
     const k0 = evClave(v, g0); tot0.set(k0, (tot0.get(k0) || 0) + u);
@@ -2809,8 +2818,8 @@ function evRender(anim) {
     const inner = W > 0.5 ? `<div class="abar-in" style="width:${(10000 / W).toFixed(2)}%">${txt}</div>` : '';
     return `<li class="arow ev-row"><button class="arow-b" ${n.t ? `data-evn="${p}"` : 'disabled'} aria-expanded="${!!ab}"><div class="abar">${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%">${fill}${inner}</div></div>${n.b ? `<div class="arow-bo">Facturado ${esc(fmtUc(n.t - n.b))} · <span class="bo-t">+BO ${esc(fmtUc(n.b))}</span></div>` : ''}</button></li>${ab ? `<li class="ev-open"><ul>${hijosHTML(n, 0, p)}</ul></li>` : ''}`;
   }).join('');
-  el.innerHTML = `<div class="sub-t">Evolución de compras · m² · ${esc(perLabel(ini).corto)}–${esc(perLabel(fin).corto)} ${fin.slice(0, 4)}</div>
-    <p class="map-nota">${esc(fmtUc(totAnio))} m² en el año${boTot ? ` (incluye BO ${esc(fmtUc(boTot))})` : ''}<span class="ev-tip"> · tocá un mes para ver su mix</span></p>
+  el.innerHTML = `<div class="sub-t">Evolución de compras · m² · ${esc(perLabel(ini).corto)}–${esc(perLabel(fin).corto)} ${fin.slice(0, 4)}${D ? ` · al día ${D}` : ''}</div>
+    <p class="map-nota">${esc(fmtUc(totAnio))} m² ${D ? `sumando cada mes hasta el día ${D}` : 'en el año'}${boTot ? ` (incluye BO ${esc(fmtUc(boTot))})` : ''}<span class="ev-tip"> · tocá un mes para ver su mix</span></p>
     ${selector}${ley}<ul class="alist ev-list">${filas}</ul>`;
   if (anim) animarBarras(el);
 }
@@ -2829,7 +2838,7 @@ async function pdfDeFicha() {
   est.textContent = '.pdf-caja *{animation:none!important;transition:none!important}';
   const c = $('#sheet').cloneNode(true);
   c.style.cssText = 'transform:none;max-height:none;max-width:none;width:460px;overflow:visible;position:static;border-radius:0;padding:20px;box-shadow:none';
-  c.querySelectorAll('.btns,.close,.grab,.ev-ubic,.ev-mix,.ev-tip').forEach(x => x.remove());
+  c.querySelectorAll('.dia-fila,.btns,.close,.grab,.ev-ubic,.ev-mix,.ev-tip').forEach(x => x.remove());
   c.querySelectorAll('.ev-tg').forEach(x => { x.style.visibility = 'hidden'; });
   const h = document.createElement('div');
   h.style.cssText = 'display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;color:var(--ink-2);padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)';
@@ -3029,10 +3038,41 @@ const lblPrevCompleto = () => {
   const n = p => perLabel(p).corto;
   return ps.length === 1 ? n(ps[0]) : `prom. ${n(ps[0])}–${n(ps[ps.length - 1])}`;
 };
+/* ---------- v0.54 · Al día / Mes completo ----------
+   "Al día" compara con la venta real de cada mes de referencia hasta el mismo día calendario. Solo tiene sentido si el
+   período incluye el mes en curso. Análisis (S.anDia) y Zonas (S.mapDia) guardan cada uno su elección. */
+const hayDia = () => S.periodo === IDX.corte.slice(0, 7);
+/** Día hasta el que hay datos: el del corte o, si la extracción es anterior, el de la extracción ("Info al…"). */
+function diaRef() {
+  const c = IDX.corte, i = DATA.meta && DATA.meta.infoAl ? new Date(DATA.meta.infoAl) : null;
+  const e = i && !isNaN(i) ? `${i.getFullYear()}-${pad(i.getMonth() + 1)}-${pad(i.getDate())}` : c;
+  return +(e < c && e.slice(0, 7) === c.slice(0, 7) ? e : c).slice(8, 10);
+}
+const anDia = () => !!S.anDia && S.metric !== 'precio' && hayDia();
+const mapDia = () => S.mapDia !== false && hayDia();
+/** Condición para tomar una venta de los meses de referencia (con varios meses, solo se corta el último). */
+function enReferencia(dia) {
+  const l = persPrevCompletos(), ps = new Set(l), ult = l[l.length - 1], D = diaRef(), r = esRango();
+  return v => ps.has(v._p) && (!dia || (r && v._p !== ult) || +v.fecha.slice(8, 10) <= D);
+}
+/** Parte del mes que se llevaba vendida a esta fecha en los 3 meses anteriores (con los filtros puestos). */
+function fraccionDia(metric = S.metric) {
+  const ps = new Set([3, 2, 1].map(n => mesMas(S.periodo, -n)).filter(p => IDX.periodos.includes(p))), D = diaRef(); let a = 0, t = 0;
+  for (const v of DATA.ventas) if (ps.has(v._p) && ventaOK(v) && match(v, S.f)) { const x = metric === 'unid' ? v.unidades : fv(v); t += x; if (+v.fecha.slice(8, 10) <= D) a += x; }
+  if (t > 0 && a > 0) return Math.min(1, a / t);
+  const c = calendario(S.periodo); return c.total ? Math.max(1, c.elapsed) / c.total : 1;
+}
+/** Multiplicador del objetivo de cada período: 1 en meses cerrados, la parte a la fecha en el mes en curso. */
+function objetivoAlDia() { if (!anDia()) return null; const F = fraccionDia('fact'), U = fraccionDia('unid'); return p => p === S.periodo ? [F, U] : [1, 1]; }
+const lblRef = () => lblPrevCompleto() + (anDia() ? ` al día ${diaRef()}` : '');
+const segDia = (attr, on) => `<div class="seg mini dia-seg" role="group" aria-label="Comparar"><button ${attr}="1" aria-pressed="${on}">Al día</button><button ${attr}="0" aria-pressed="${!on}">Mes completo</button></div>`;
+/** Análisis: el botón va solo donde hay algo contra qué comparar. */
+const botonAnDia = () => S.metric !== 'precio' && hayDia() && (!esAcum() || vsPrevActivo(S.dimA)) ? segDia('data-andia', !!S.anDia) : '';
+const notaObjDia = () => anDia() && !esAcum() ? `<div class="pace-note" style="margin-bottom:10px"><i></i>100% = objetivo a la fecha: al día ${diaRef()} corresponde el ${fmtPct(fraccionDia(), 0)} ${esRango() ? 'del mes en curso' : 'del mes'}, según la venta de los 3 meses anteriores</div>` : '';
 function prevPorDim(dim, f) {
-  const ps = new Set(persPrevCompletos()), out = new Map();
+  const enRef = enReferencia(anDia()), out = new Map();
   for (const v of DATA.ventas) {
-    if (!ps.has(v._p) || !ventaOK(v) || !match(v, f)) continue;
+    if (!enRef(v) || !ventaOK(v) || !match(v, f)) continue;
     const k = valDim(v, dim); if (k == null) continue;
     out.set(k, (out.get(k) || 0) + (S.metric === 'unid' ? v.unidades : fv(v)));
   }
@@ -3060,13 +3100,13 @@ function leyendaMix(f) {
   return `<div class="mk-ley">${top.map(m => `<span><i style="background:${colorMarca(m)}"></i>${esc(m)}</span>`).join('')}${resto ? `<span><i style="background:${COL_RESTO}"></i>Resto</span>` : ''}</div>`;
 }
 function leyendaCliAcum() {
-  const ref = esRango() ? `el total de ${esc(lblPrevCompleto())}` : `el promedio mensual ${esc(lblPrevCompleto().replace('prom. ', ''))}`;
-  return `<div class="cli-ley"><div class="pace-note"><i></i>Marca negra y variación: vs. ${ref}${esRango() ? '' : ' completo'}</div>
-    ${S.detalle ? `<div class="cli-ley-c"><span><i class="c-base"></i>Base ${esc(lblPrevCompleto())}</span><span><i class="c-var"></i>Variación</span><span><i class="c-tot"></i>% del total</span></div>` : ''}</div>`;
+  const ref = esRango() ? `el total de ${esc(lblPrevCompleto())}` : `el promedio mensual ${esc(lblPrevCompleto().replace('prom. ', ''))}`, dRef = anDia() ? ` hasta el día ${diaRef()}` : '';
+  return `<div class="cli-ley"><div class="pace-note"><i></i>Marca negra y variación: vs. ${ref}${dRef || (esRango() ? '' : ' completo')}</div>
+    ${S.detalle ? `<div class="cli-ley-c"><span><i class="c-base"></i>Base ${esc(lblRef())}</span><span><i class="c-var"></i>Variación</span><span><i class="c-tot"></i>% del total</span></div>` : ''}</div>`;
 }
 function derCliAcum(real, prev, total) {
   const nuevo = !prev, pct = nuevo ? null : real / prev - 1, d = real - (prev || 0), cl = d >= 0 ? 'pos' : 'neg';
-  const vp = nuevo ? (real > 0 ? 'nuevo' : '—') : fmtDelta(pct, 0);
+  const vp = nuevo ? (real > 0 ? (anDia() ? 's/ base' : 'nuevo') : '—') : fmtDelta(pct, 0);
   if (!S.detalle) return `<div class="acli-r"><b class="${nuevo ? 'nuevo' : cl}">${vp}</b></div>`;
   const abs = (d >= 0 ? '+' : '−') + fmtMetric(Math.abs(d)).replace(/^\$\s?/, '');
   return `<div class="acli-r det"><span class="c-base">${nuevo ? '—' : esc(fmtMetric(prev).replace(/^\$\s?/, ''))}</span><b class="${nuevo ? 'nuevo' : cl}">${vp}</b>
@@ -3074,9 +3114,9 @@ function derCliAcum(real, prev, total) {
 }
 function vsPrevHTML(real, prev) {
   if (prev == null) return '';
-  if (!prev) return `<div class="arow-vs"><span class="vs-l">vs. ${esc(lblPrevCompleto())}</span><b class="pos">nuevo</b><span>sin ventas en ${esRango() ? 'el período anterior' : 'los 3 meses anteriores'}</span></div>`;
+  if (!prev) return `<div class="arow-vs"><span class="vs-l">vs. ${esc(lblRef())}</span><b class="pos">${anDia() ? 'sin base' : 'nuevo'}</b><span>sin ventas en ${esRango() ? 'el período anterior' : 'los 3 meses anteriores'}${anDia() ? ' a esta fecha' : ''}</span></div>`;
   const d = real - prev, pct = real / prev - 1, pos = d >= 0;
-  return `<div class="arow-vs"><span class="vs-l">vs. ${esc(lblPrevCompleto())} ${esc(fmtMetric(prev))}</span><b class="${pos ? 'pos' : 'neg'}">${fmtDelta(pct, 1)}</b><span class="${pos ? 'pos' : 'neg'}">${pos ? '+' : '−'}${esc(fmtMetric(Math.abs(d)))}</span></div>`;
+  return `<div class="arow-vs"><span class="vs-l">vs. ${esc(lblRef())}${anDia() ? ':' : ''} ${esc(fmtMetric(prev))}</span><b class="${pos ? 'pos' : 'neg'}">${fmtDelta(pct, 1)}</b><span class="${pos ? 'pos' : 'neg'}">${pos ? '+' : '−'}${esc(fmtMetric(Math.abs(d)))}</span></div>`;
 }
 const valorDe = (a, m = S.metric) => m === 'unid' ? a.rU + (a.bU || 0) : m === 'precio' ? (a.rU ? a.rF / a.rU : 0) : a.rF;
 
@@ -3111,9 +3151,11 @@ function barraHTML(o) {
   const conObj = !esAcum() && !o.sinObj && e.obj > 0;
   let W, val, foot;
   if (conObj) {
-    W = Math.min(100, (ratio || 0) * 100);
-    val = fmtPct(ratio, 0);
-    foot = `${pill(bo ? { k: e.estado.k, t: fmtPct(e.ratio, 0) + ' facturado' } : e.estado)}<span>${fmtMetric(real)} de ${fmtMetric(e.obj)}${e.obj > real ? ' · falta ' + fmtMetric(e.obj - real) : ''}</span>`;
+    const objD = anDia() ? (m === 'unid' ? o.a.dU : o.a.dF) || 0 : 0;   // v0.54: objetivo a la fecha
+    const obj = objD || e.obj, rt = objD ? real / objD : ratio;
+    W = Math.min(100, (rt || 0) * 100);
+    val = fmtPct(rt, 0);
+    foot = `${pill(objD ? { k: e.estado.k, t: fmtPct(ratio, 0) + ' del mes' } : bo ? { k: e.estado.k, t: fmtPct(e.ratio, 0) + ' facturado' } : e.estado)}<span>${fmtMetric(real)} de ${fmtMetric(obj)}${objD ? ' a la fecha' : ''}${obj > real ? ' · falta ' + fmtMetric(obj - real) : ''}</span>`;
   } else {
     W = o.max > 0 ? Math.min(100, real / o.max * 100) : 0;
     val = fmtMetric(real, m);
@@ -3125,7 +3167,7 @@ function barraHTML(o) {
   if (bo) { const p = Math.min(1, bo / real); segs = (p < 1 ? segs.map(([mk, x]) => [mk, x * (1 - p)]) : []).concat([[BO_SEG, p]]); }
   const lineaBO = bo ? `<div class="arow-bo">Facturado ${esc(fmtUc(o.a.rU))} · <span class="bo-t">+BO ${esc(fmtUc(bo))}</span></div>` : '';
   const fill = segs.map(([mk, p]) => `<i style="width:${(p * 100).toFixed(2)}%;background:${mk === BO_SEG ? 'var(--bo)' : mk === RESTO ? COL_RESTO : mk ? colorMarca(mk) : 'var(--accent)'}"></i>`).join('');
-  const pace = o.prev != null && o.max > 0 && o.prev > 0 ? `<span class="abar-prev" style="left:${Math.min(100, o.prev / o.max * 100).toFixed(2)}%" title="${esc(lblPrevCompleto())}"></span>` : '';
+  const pace = o.prev != null && o.max > 0 && o.prev > 0 ? `<span class="abar-prev" style="left:${Math.min(100, o.prev / o.max * 100).toFixed(2)}%" title="${esc(lblRef())}"></span>` : '';
   const txt = `<span class="abar-n">${o.rank ? `<b class="rk">#${o.rank}</b> ` : ''}${esc(o.nombre)}</span><span class="abar-v">${esc(val)}</span>`;
   const inner = W > 0.5 ? `<div class="abar-in" style="width:${(10000 / W).toFixed(2)}%">${txt}</div>` : '';
   const tog = o.toggle ? `<button class="tree-t" data-tree="${esc(o.toggle)}" aria-expanded="${!!o.abierto}" aria-label="${o.abierto ? 'Contraer' : 'Desplegar'} ${esc(o.nombre)}">${o.abierto ? '▼' : '▶'}</button>` : (o.nivel ? '<span class="tree-sp"></span>' : '');
@@ -3167,9 +3209,10 @@ function arbolProducto(cal) {
     for (const k of ruta) { if (!n.hijos.has(k)) n.hijos.set(k, nodo()); n = n.hijos.get(k); pasos.push(n); }
     return pasos;
   };
-  for (const o of DATA.objetivos) if (enSel(o.periodo) && enScope(o) && match(o, f)) bajar(o, true).forEach(n => { n.a.oF += o.unidades * o.precio; n.a.oU += o.unidades; });
-  const conPrev = vsPrevActivo('sku'), psPrev = new Set(persPrevCompletos());
-  if (conPrev) for (const v of DATA.ventas) if (psPrev.has(v._p) && ventaOK(v) && match(v, f)) bajar(v, false).forEach(n => { n.prev += (S.metric === 'unid' ? v.unidades : fv(v)) * factorPrev(); });
+  const alDia = objetivoAlDia();                         // v0.54
+  for (const o of DATA.objetivos) if (enSel(o.periodo) && enScope(o) && match(o, f)) { const [x, y] = alDia ? alDia(o.periodo) : [0, 0]; bajar(o, true).forEach(n => { n.a.oF += o.unidades * o.precio; n.a.oU += o.unidades; if (alDia) { n.a.dF = (n.a.dF || 0) + o.unidades * o.precio * x; n.a.dU = (n.a.dU || 0) + o.unidades * y; } }); }
+  const conPrev = vsPrevActivo('sku'), enRef = enReferencia(anDia());
+  if (conPrev) for (const v of DATA.ventas) if (enRef(v) && ventaOK(v) && match(v, f)) bajar(v, false).forEach(n => { n.prev += (S.metric === 'unid' ? v.unidades : fv(v)) * factorPrev(); });
   for (const v of DATA.ventas) if (enSel(v._p) && ventaOK(v) && match(v, f)) bajar(v, false).forEach(n => { n.a.rF += fv(v); n.a.rU += v.unidades; n.a.rFo += v.unidades * v._po; n.mk.set(v.marca, (n.mk.get(v.marca) || 0) + (S.metric === 'unid' ? v.unidades : fv(v))); });
   for (const b of boItems(SEL, f)) bajar(b, false).forEach(n => { n.a.bU = (n.a.bU || 0) + b.unidades; });   // v0.52
   const prods = new Map(((DATA.maestros || {}).productos || []).map(x => [x.sku, x]));
@@ -4729,6 +4772,8 @@ const S = {
   sim: true,          // incluir registros manuales (simulación) en los cálculos
   vista: 'obj',       // Análisis: 'obj' (vs. objetivo) | 'acum' (acumulado)
   detalle: false,     // Análisis: línea de detalle debajo de cada barra
+  anDia: false,       // v0.54 · Análisis: comparar al día (true) o contra el mes completo
+  mapDia: true,       // v0.54 · Zonas y ficha del cliente: ídem
   mixCli: false,      // Análisis · Cliente acumulado: barras apiladas por marca (top 5 + resto)
   agrup: 'dia',       // Inicio: ventas diarias y curva por 'dia' | 'semana'
   evol: 'total',      // Evolución mensual: 'total' | 'categoria' | 'marca'
@@ -4913,7 +4958,8 @@ function agg(periodo, f) {
 function aggPorDim(periodo, dim, f) {
   const m = new Map();
   const get = k => { let a = m.get(k); if (!a) { a = { oF: 0, oU: 0, rF: 0, rU: 0, rFo: 0 }; m.set(k, a); } return a; };
-  for (const o of DATA.objetivos) if (coincidePer(o.periodo, periodo) && enScope(o) && match(o, f) && valDim(o, dim) != null) { const a = get(valDim(o, dim)); a.oF += o.unidades * o.precio; a.oU += o.unidades; }
+  const alDia = objetivoAlDia();                         // v0.54
+  for (const o of DATA.objetivos) if (coincidePer(o.periodo, periodo) && enScope(o) && match(o, f) && valDim(o, dim) != null) { const a = get(valDim(o, dim)); a.oF += o.unidades * o.precio; a.oU += o.unidades; if (alDia) { const [x, y] = alDia(o.periodo); a.dF = (a.dF || 0) + o.unidades * o.precio * x; a.dU = (a.dU || 0) + o.unidades * y; } }
   for (const v of DATA.ventas) if (coincidePer(v._p, periodo) && ventaOK(v) && match(v, f) && valDim(v, dim) != null) { const a = get(valDim(v, dim)); a.rF += fv(v); a.rU += v.unidades; a.rFo += v.unidades * v._po; }
   for (const b of boItems(periodo, f)) if (valDim(b, dim) != null) { const a = get(valDim(b, dim)); a.bU = (a.bU || 0) + b.unidades; }   // v0.52
   return m;
@@ -5011,7 +5057,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.53</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.54</p></div>`;
 }
 
 /* ============================================================================
@@ -5068,7 +5114,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.53</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.54</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5139,7 +5185,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.53</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.54</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5180,7 +5226,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.53${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.54${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5293,7 +5339,7 @@ function render() {
   if (clave !== ultimaVista) { ultimaVista = clave; animarBarras($('#scr-' + t)); }
   guardarUI();
 }
-function guardarUI() { store.set(KEY_UI, JSON.stringify({ metric: S.metric, pf: S.pf, fz: S.fz, vcX: S.vcX, vcY: S.vcY, vcInv: !!S.vcInv, vcTot: S.vcTot !== false, vcDesde: S.vcDesde || null, vcHasta: S.vcHasta || null, dimA: S.dimA, orden: S.orden, sim: S.sim, vista: S.vista, detalle: S.detalle, agrup: S.agrup, evol: S.evol, fxVs: S.fxVs, precioVs: S.precioVs, apertura: S.apertura, aperturaUB: S.aperturaUB, ubUnir: S.ubUnir, ubCols: S.ubCols, ubColsV: 2, moneda: S.moneda, mixCli: S.mixCli, evMix: S.evMix, evUnir: S.evUnir })); }
+function guardarUI() { store.set(KEY_UI, JSON.stringify({ metric: S.metric, pf: S.pf, fz: S.fz, vcX: S.vcX, vcY: S.vcY, vcInv: !!S.vcInv, vcTot: S.vcTot !== false, vcDesde: S.vcDesde || null, vcHasta: S.vcHasta || null, dimA: S.dimA, orden: S.orden, sim: S.sim, vista: S.vista, detalle: S.detalle, agrup: S.agrup, evol: S.evol, fxVs: S.fxVs, precioVs: S.precioVs, apertura: S.apertura, aperturaUB: S.aperturaUB, ubUnir: S.ubUnir, ubCols: S.ubCols, ubColsV: 2, moneda: S.moneda, mixCli: S.mixCli, anDia: !!S.anDia, mapDia: S.mapDia !== false, evMix: S.evMix, evUnir: S.evUnir })); }
 
 /** v0.35 · "Info al 30/09/26 15:05 | act. 15:07": hasta cuándo llega la información (hora en que se extrajo
     de Power BI / se guardó el Excel) y cuándo se publicó. Si la publicación es de otro día, muestra también la fecha. */
@@ -5784,7 +5830,7 @@ function renderAnalisis() {
   const cuenta = { good: 0, warn: 0, bad: 0 };
   rows.forEach(r => { if (cuenta[r.e.estado.k] != null) cuenta[r.e.estado.k]++; });
   const L = { good: () => S.metric === 'precio' ? 'en precio' : 'cumplido' + (cuenta.good > 1 ? 's' : ''), warn: () => 'en atención', bad: () => S.metric === 'precio' ? 'bajo precio' : (cal.closed ? 'no cumplido' : 'atrasado') + (cuenta.bad > 1 ? 's' : '') };
-  el.innerHTML = `<h1 class="section-t">Análisis</h1><p class="section-s">${esc(METRIC_NAME[S.metric])} por dimensión · ${esc(lblSel())}</p>
+  el.innerHTML = `<div class="an-head"><h1 class="section-t">Análisis</h1>${botonAnDia()}</div><p class="section-s">${esc(METRIC_NAME[S.metric])} por dimensión · ${esc(lblSel())}</p>
     <div class="seg scroll" id="dimSeg" role="group" aria-label="Dimensión">${Object.entries(DIMS_A).filter(([k]) => !(esVend() && k === 'vendedor')).map(([k, l]) => `<button data-dim="${k}" aria-pressed="${k === S.dimA}">${l}</button>`).join('')}</div>
     <div class="list-head"><div class="card-s">${[rows.length + ' ' + DIM_PLURAL[S.dimA], ...Object.entries(cuenta).filter(([, v]) => v).map(([k, v]) => v + ' ' + L[k]())].join(' · ')}</div>
       <button class="link-btn" id="btnOrden">${ico('sliders', 'sm')} ${ORDENES[S.orden]}</button></div>
@@ -5793,8 +5839,8 @@ function renderAnalisis() {
       ${cliAcum() ? `<button class="link-btn" data-act="mixCli" aria-pressed="${S.mixCli}">${ico('mix', 'sm')} Mix</button>` : ''}
       <button class="link-btn" data-act="detalle" aria-pressed="${S.detalle}">${ico('list', 'sm')} Detalle</button>
       ${S.metric === 'precio' && esAcum() && S.dimA === 'categoria' ? `<button class="link-btn" data-act="verApertura" aria-pressed="${!!S.verApertura}">${ico('sliders', 'sm')} Apertura${aperturaPersonalizada() ? ' · personalizada' : ''}</button>` : ''}</div></div>
-    ${cliAcum() ? leyendaCliAcum() : vsPrevActivo(S.dimA) ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Marca negra = ${esRango() ? `total de ${esc(lblPrevCompleto())} completo` : `promedio mensual de los 3 meses cerrados previos (${esc(lblPrevCompleto().replace('prom. ', ''))})`} (piso a superar) · debajo, la variación en % y absoluta</div>` : ''}
-    ${boNota(S.f)}${S.metric === 'precio' && esAcum() ? (S.dimA === 'categoria' ? precioArbol() : precioPromedioLista(S.dimA)) : S.metric === 'precio' && !esAcum() ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Centro = precio objetivo · escala ±6%</div>
+    ${cliAcum() ? leyendaCliAcum() : vsPrevActivo(S.dimA) ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Marca negra = ${anDia() ? `${esRango() ? 'total de' : 'promedio mensual de'} ${esc(lblPrevCompleto().replace('prom. ', ''))}, con lo vendido hasta el día ${diaRef()}` : esRango() ? `total de ${esc(lblPrevCompleto())} completo` : `promedio mensual de los 3 meses cerrados previos (${esc(lblPrevCompleto().replace('prom. ', ''))})`} (piso a superar) · debajo, la variación en % y absoluta</div>` : ''}
+    ${notaObjDia()}${boNota(S.f)}${S.metric === 'precio' && esAcum() ? (S.dimA === 'categoria' ? precioArbol() : precioPromedioLista(S.dimA)) : S.metric === 'precio' && !esAcum() ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Centro = precio objetivo · escala ±6%</div>
     <ul class="rows">${rows.map(r => rowHTML(S.dimA, r, cal)).join('') || '<li class="card-s">Sin datos para este filtro.</li>'}</ul>`
     : `${S.dimA === 'categoria' ? marimekkoHTML(S.f) : cliAcum() ? (S.mixCli ? leyendaMix(S.f) : '') : leyendaMarcas(S.dimA)}<ul class="alist${cliAcum() ? ' cli-acum' + (S.detalle ? ' det' : '') : ''}">${(S.dimA === 'sku' ? arbolProducto(cal) : listaBarras(S.dimA, rows, cal, S.f)) || '<li class="card-s">Sin datos para este filtro.</li>'}</ul>`}`;
 }
@@ -5885,7 +5931,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.53 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.54 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6211,7 +6257,7 @@ function sheetDetalle(dim, key, sub2) {
     ${opciones.length ? `<div class="list-head"><div class="card-t" style="font-size:15px">Apertura por</div></div>
     <div class="seg scroll" id="subSeg" style="margin-bottom:12px">${opciones.map(k => `<button data-sub="${k}" aria-pressed="${k === sub2}">${DIMS_A[k]}</button>`).join('')}</div>
     ${S.metric === 'precio' && esAcum() && ['sku', 'cliente'].includes(sub2) ? `<div id="detRows">${precioPromedioLista(sub2, { base: f2, quitar: ['zona', 'vendedor', 'cliente'].includes(dim) ? dim : null })}</div>`
-      : S.metric === 'precio' && !esAcum() ? `<ul class="rows" id="detRows">${rows.map(r => rowHTML(sub2, r, cal)).join('')}</ul>` : `${leyendaMarcas(sub2)}<ul class="alist" id="detRows">${listaBarras(sub2, rows, cal, f2)}</ul>`}` : ''}
+      : S.metric === 'precio' && !esAcum() ? `<ul class="rows" id="detRows">${rows.map(r => rowHTML(sub2, r, cal)).join('')}</ul>` : `${notaObjDia()}${leyendaMarcas(sub2)}<ul class="alist" id="detRows">${listaBarras(sub2, rows, cal, f2)}</ul>`}` : ''}
     <div class="btns"><button class="btn btn-d" id="detFiltrar">${ico('sliders')} Ver el tablero filtrado</button></div>`;
   openSheet(key, [DIMS_A[dim], info, lblSel() + ' · ' + METRIC_NAME[S.metric]].filter(Boolean).join(' · '), body, sh => {
     $('#detFiltrar', sh).onclick = () => {
@@ -6391,6 +6437,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.lback) { LOGIN.paso = t.dataset.lback; if (t.dataset.lback === 'rol') LOGIN.rol = null; mostrarLogin(); return; }
   if (t.dataset.editar) { sheetNuevaVenta(t.dataset.editar); return; }
   if (t.dataset.tab) { S.tab = t.dataset.tab; render(); window.scrollTo({ top: 0 }); return; }
+  if (t.dataset.andia) { S.anDia = t.dataset.andia === '1'; const y = window.scrollY; render(); window.scrollTo({ top: y }); return; }
   if (t.dataset.m) { S.metric = t.dataset.m; render(); return; }
   if (t.dataset.dim) { S.dimA = t.dataset.dim; render(); return; }
   if (t.dataset.vista) { S.vista = t.dataset.vista; render(); animarBarras($('#scr-analisis')); if (!$('#sheetWrap').hidden && detState) sheetDetalle(detState.dim, detState.key, detState.sub2); return; }
@@ -6529,7 +6576,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.53';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.54';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6593,7 +6640,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.53', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.54', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
@@ -6837,7 +6884,7 @@ const TOUR = (() => {
 
 (async function init() {
   controlApk();
-  try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
+  try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; S.anDia = !!ui.anDia; S.mapDia = ui.mapDia !== false; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
 aplicarLetra();
   let d = null, origen = 'Demo';
   try {
