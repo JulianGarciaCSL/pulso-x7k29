@@ -1849,6 +1849,46 @@ button.kpi:active{transform:scale(.98)}
 .c-bo-line{stroke:var(--bo);stroke-width:3;stroke-dasharray:3 3;stroke-linecap:round}
 .c-bo-dot{fill:var(--bo);stroke:#fff;stroke-width:1.5}
 .ro-bo{font-size:calc(12px * var(--fz,1));font-weight:700;color:var(--bo)}
+/* ---------- v0.53 · Tutorial guiado ---------- */
+.tour{position:fixed;inset:0;z-index:110;pointer-events:none;font-family:var(--ff)}
+.tour-b{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+.tour-h{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(16,18,22,.76);transition:left .32s ease,top .32s ease,width .32s ease,height .32s ease;pointer-events:none}
+.tour-h::after{content:"";position:absolute;inset:-2px;border-radius:18px;border:2.5px solid #fff}
+.tour.accion .tour-h::after{border-color:#FFC857;animation:tourPulso 1.3s ease-in-out infinite}
+@keyframes tourPulso{0%,100%{box-shadow:0 0 0 0 rgba(255,200,87,.65)}60%{box-shadow:0 0 0 12px rgba(255,200,87,0)}}
+.tour-t{position:absolute;pointer-events:auto;width:min(340px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;color:#23262A;border-radius:20px;padding:16px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.4);transition:left .32s ease,top .32s ease;outline:none}
+.tour-p{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;color:#6B7078;margin-bottom:10px}
+.tour-p .br{flex:1;height:6px;border-radius:4px;background:#E6E8EC;overflow:hidden}.tour-p .br i{display:block;height:100%;border-radius:4px;background:#FFC857;transition:width .5s cubic-bezier(.3,1.4,.6,1)}
+.tour-t h2{font-size:18px;line-height:1.25;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
+.tour-t p{font-size:14px;line-height:1.45;font-weight:500;color:#4D5157;margin:0}
+.tour-a{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;min-height:44px}
+.tour-a .go{margin-left:auto;background:#2D3034;color:#fff;font:inherit;font-size:14px;font-weight:800;border-radius:999px;padding:0 20px;height:44px}
+.tour-a .om{font:inherit;font-size:13px;font-weight:700;color:#6B7078;text-decoration:underline;text-underline-offset:3px;height:44px}
+.tour-a .ac{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#7A5200;background:#FFF1CF;border-radius:999px;padding:10px 14px}
+.tour-t.no{animation:tourNo .35s}@keyframes tourNo{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.tour-ok{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#2E9E5B;color:#fff;display:grid;place-items:center;animation:tourOk .5s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
+.tour-ok svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes tourOk{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.tour-fin{text-align:center;padding:26px 20px 18px}.tour-fin .em{font-size:52px;line-height:1.1;margin-bottom:8px}.tour-fin .tour-a{justify-content:center}.tour-fin .go{margin:0}
+.tour-cf{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:tourCf linear forwards;pointer-events:none}
+@keyframes tourCf{to{transform:translateY(108vh) rotate(720deg)}}
+body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
+@media (prefers-reduced-motion:reduce){.tour *,.tour *::after{animation:none!important;transition:none!important}.tour-cf{display:none}}
+.apk-min{position:fixed;inset:0;z-index:150;background:linear-gradient(#4A4E54,#26282B);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:32px;font-family:var(--ff)}
+.apk-min h1{font-size:24px;font-weight:800;margin:0}.apk-min p{font-size:15px;line-height:1.5;max-width:320px;margin:0;color:rgba(255,255,255,.82)}
+.apk-min button{margin-top:8px;height:48px;padding:0 24px;border-radius:999px;background:#fff;color:#23262A;font:inherit;font-weight:800;font-size:15px}
+.login .err{color:#FFB9B3}
+.login .espera{font-size:14px;line-height:1.5;text-align:center;font-weight:600}
+
+/* v0.52 · Back order en barras, anillos y ficha · botón WhatsApp */
+.arow-bo{font-size:calc(11.5px * var(--fz,1));font-weight:600;color:var(--muted);padding:3px 0 0 2px;text-align:left}
+.bo-t,.preview b.bo-t{color:#2F7CAB;font-weight:800;white-space:nowrap}
+.bo-nota{display:flex;align-items:flex-start;gap:7px;font-size:calc(12px * var(--fz,1));font-weight:600;color:var(--ink-2);margin:0 2px 12px;line-height:1.35}
+.bo-nota i{flex:none;width:calc(10px * var(--oz,1));height:calc(10px * var(--oz,1));border-radius:3px;background:var(--bo);margin-top:3px}
+.btn-wa{background:#128C7E;color:#fff}
+.btn-wa[disabled]{opacity:.6}
+.stat3 small.bo-t{display:block}
+
 /* BO y AR: con los dos visibles se apilan en una columna de pastillas para no achicar el saludo */
 .hdr-mini{display:flex;flex-direction:column;gap:5px;align-items:center}
 .hdr-mini.doble .icon-btn{width:42px;height:26px;border-radius:999px;font-size:calc(11.5px * var(--fzg,1))}
@@ -2003,7 +2043,7 @@ button.kpi:active{transform:scale(.98)}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.51 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.53 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -2364,18 +2404,19 @@ function clientesMapa() {
     if (S.f.canalTipo && !enF(c.canalTipo, S.f.canalTipo)) return;
     if (S.f.vendedor && !enF(c.vendedor, S.f.vendedor)) return;
     if (S.f.cliente && !enF(k, S.f.cliente)) return;
-    filas.set(k, { k, zona: c.zona, vendedor: c.vendedor, vcod: c.vendCod || iniciales(c.vendedor || ''), val: 0, prev: 0, ult: null, marcas: new Map(), cds: [], suc: [], pos: null, pers: new Set() });
+    filas.set(k, { k, zona: c.zona, vendedor: c.vendedor, vcod: c.vendCod || iniciales(c.vendedor || ''), val: 0, bo: 0, prev: 0, ult: null, marcas: new Map(), cds: [], suc: [], pos: null, pers: new Set() });
   });
   for (const v of DATA.ventas) {
     const r = filas.get(v.cliente);
     if (!r || !ventaOK(v)) continue;
     if (!r.ult || v.fecha > r.ult) r.ult = v.fecha;
-    if (!match(v, { marca: fV.marca, categoria: fV.categoria, producto: fV.producto, calidad: fV.calidad })) continue;
+    if (!match(v, { marca: fV.marca, categoria: fV.categoria, producto: fV.producto, calidad: fV.calidad, familia: fV.familia })) continue;
     const x = m === 'unid' ? v.unidades : fv(v);
     if (x > 0) r.pers.add(v._p);
     if (enSel(v._p)) { r.val += x; r.marcas.set(v.marca, (r.marcas.get(v.marca) || 0) + x); }
     else if (esRango() ? enPrevComparable(v, prev) : prev.includes(v._p)) r.prev += esRango() ? x : x / prev.length;
   }
+  for (const b of boItems(SEL, { marca: fV.marca, categoria: fV.categoria, producto: fV.producto, calidad: fV.calidad, familia: fV.familia })) { const r = filas.get(b.cliente); if (r) r.bo += b.unidades; }   // v0.52
   g.cds.forEach(p => { const r = filas.get(p.cliente); if (r) r.cds.push(p); });
   g.suc.forEach(p => { const r = filas.get(p.cliente); if (r) r.suc.push(p); });
   const ref = mesRefSin();
@@ -2389,7 +2430,7 @@ function clientesMapa() {
     r.sinN = r.val > 0 || r.pers.has(ref) ? 0 : r.pers.has(mesMas(ref, -1)) ? 1 : r.pers.has(mesMas(ref, -2)) ? 2 : 3;
     r.tend = r.sinN ? TEND.sin : r.val <= 0 ? TEND.pend : r.var == null ? TEND.nuevo : r.var >= 0.1 ? TEND.sube : r.var <= -0.1 ? TEND.cae : TEND.igual;
   });
-  return [...filas.values()].sort((a, b) => b.val - a.val);
+  return [...filas.values()].sort((a, b) => (b.val + b.bo) - (a.val + a.bo));
 }
 
 function renderMapa() {
@@ -2500,7 +2541,7 @@ function dibujarMapa(cli) {
     const colVend = colV(vendDe.get(z.zona));
     const poly = L.polygon(recorteArgentina(z.puntos), { pane: 'zonas', weight: 2, color: '#2C2F33', fillOpacity: .18 });
     poly._z = { zona: z.zona, colEstado, colVend, r, vend: vendDe.get(z.zona) };
-    const pct = r ? (S.metric === 'precio' ? (r.e.ratio == null ? '—' : fmtDelta(r.e.ratio - 1)) : fmtPct(r.e.ratio, 0)) : '—';
+    const pct = r ? (S.metric === 'precio' ? (r.e.ratio == null ? '—' : fmtDelta(r.e.ratio - 1)) : fmtPct(ratioBO(r.e, r.a), 0)) : '—';
     poly.bindTooltip(`<b>${esc(zonaCorta(z.zona))}</b><span>${pct}</span>`, { permanent: true, direction: 'center', className: 'map-tip-zona' });
     poly.on('click', ev => { L.DomEvent.stopPropagation(ev); MAPA_UI.zona = MAPA_UI.zona === z.zona ? null : z.zona; if (MAPA_UI.zona) map.flyToBounds(poly.getBounds(), { padding: [30, 30], duration: 0.7, maxZoom: 11 }); zonaInfo(); listaMapa(); estiloZonas(); });
     poly.addTo(capas.zonas);
@@ -2514,15 +2555,15 @@ function dibujarMapa(cli) {
   g.suc.filter(p => vis.has(p.cliente)).forEach(p => L.circleMarker([p.lat, p.lon], { radius: 3.5, weight: 1.5, color: '#fff', fillColor: '#4D5157', fillOpacity: 1, _cli: p.cliente })
     .bindTooltip(`${esc(p.nombre || 'Sucursal')}<br><small>${esc(p.cliente)}</small>`).addTo(capas.suc));
   // Burbujas por cliente: tamaño = venta del mes, color = tendencia
-  const max = Math.max(1, ...cli.map(c => c.val));
+  const max = Math.max(1, ...cli.map(c => c.val + c.bo));
   const col = { good: colorVar('good'), bad: colorVar('bad'), neu: '#6B7078', sin: '#9AA0A8' };
-  cli.filter(c => c.pos).sort((a, b) => b.val - a.val).forEach(c => {
+  cli.filter(c => c.pos).sort((a, b) => (b.val + b.bo) - (a.val + a.bo)).forEach(c => {
     const sin = c.tend.k === 'sin';
     const mk = L.circleMarker(c.pos, {
-      radius: sin ? 7 : 7 + 19 * Math.sqrt(c.val / max), _r: sin ? 7 : 7 + 19 * Math.sqrt(c.val / max), weight: sin ? 2 : 1.5, color: sin ? col.sin : '#fff',
+      radius: sin ? 7 : 7 + 19 * Math.sqrt((c.val + c.bo) / max), _r: sin ? 7 : 7 + 19 * Math.sqrt((c.val + c.bo) / max), weight: sin ? 2 : 1.5, color: sin ? col.sin : '#fff',
       fillColor: col[c.tend.k] || col.neu, fillOpacity: sin ? 0.12 : 0.78, dashArray: sin ? '3 3' : null, className: 'map-cli',
     });
-    mk.bindTooltip(`<b>${esc(c.k)}</b><br>${sin ? (c.ult ? 'Última compra ' + esc(fechaCorta(c.ult)) : 'Sin compras') : c.tend === TEND.pend ? 'Aún sin compra en el mes' : esc(fmtMetric(c.val, S.metric === 'unid' ? 'unid' : 'fact'))}${c.var != null && !sin ? ' · ' + fmtDelta(c.var, 0) : ''}`, { direction: 'top', offset: [0, -6] });
+    mk.bindTooltip(`<b>${esc(c.k)}</b><br>${sin ? (c.ult ? 'Última compra ' + esc(fechaCorta(c.ult)) : 'Sin compras') : c.tend === TEND.pend ? 'Aún sin compra en el mes' : esc(fmtMetric(c.val, S.metric === 'unid' ? 'unid' : 'fact'))}${c.var != null && !sin ? ' · ' + fmtDelta(c.var, 0) : ''}${c.bo ? '<br><span class="bo-t">+BO ' + esc(fmtUc(c.bo)) + '</span>' : ''}`, { direction: 'top', offset: [0, -6] });
     mk.on('click', ev => { L.DomEvent.stopPropagation(ev); fichaCliente(c.k); });
     mk.addTo(capas.cli);
     MAPA.marcas.set(c.k, mk);
@@ -2592,7 +2633,7 @@ function zonaInfo() {
   const z = p._z, e = z.r ? z.r.e : null, n = MAPA.cli.filter(c => c.zona === z.zona).length;
   el.hidden = false;
   el.innerHTML = `<div class="grow"><b>${esc(zonaCorta(z.zona))}</b><span>${esc(z.vend || '')} · ${n} cliente${n === 1 ? '' : 's'}</span></div>
-    ${e ? `<div class="mz-v"><b>${S.metric === 'precio' ? (e.ratio == null ? '—' : fmtDelta(e.ratio - 1)) : fmtPct(e.ratio, 0)}</b>${pill(e.estado)}</div>` : ''}
+    ${e ? `<div class="mz-v"><b>${S.metric === 'precio' ? (e.ratio == null ? '—' : fmtDelta(e.ratio - 1)) : fmtPct(ratioBO(e, z.r.a), 0)}</b>${pill(z.r.a.bU ? { k: e.estado.k, t: fmtPct(e.ratio, 0) + ' facturado' } : e.estado)}</div>` : ''}
     <button class="mz-x" data-mzona="" aria-label="Quitar zona">${ico('x', 'sm')}</button>`;
 }
 function resumenMapa(cli) {
@@ -2617,14 +2658,14 @@ function icoTend(t) {
 /** Fila compacta (barra gruesa como Cliente en Análisis): nombre adentro, valor a la derecha y la variación afuera. */
 function filaMapa(c, max, m, colV) {
   const t = c.tend, sin = t.k === 'sin';
-  const W = sin ? 0 : Math.min(100, c.val / max * 100);
-  const val = sin ? (c.ult ? 'últ. ' + fechaCorta(c.ult) : 'sin compras') : fmtMetric(c.val, m);
+  const tot = (sin ? 0 : c.val) + c.bo, W = Math.min(100, tot / max * 100);
+  const val = tot > 0 && c.bo ? fmtMetric(tot, m) : sin ? (c.ult ? 'últ. ' + fechaCorta(c.ult) : 'sin compras') : fmtMetric(c.val, m);
   const txt = `<span class="abar-n">${esc(c.k)}</span><span class="abar-v${sin ? ' sin' : ''}">${esc(val)}</span>`;
   const inner = W > 0.5 ? `<div class="abar-in" style="width:${(10000 / W).toFixed(2)}%">${txt}</div>` : '';
   const vr = sin || t === TEND.pend || c.var == null ? '' : fmtDelta(c.var, 0);
   const zc = sin && colV ? colV(c.vendedor) : '';
   return `<li class="arow map-arow">${zc ? '' : icoTend(t)}<button class="arow-b map-row ${MAPA.sel === c.k ? 'on' : ''}" data-mcli="${esc(c.k)}">
-    <div class="abar"${zc ? ` style="background:${hexA(zc, 0.26)}"` : ''}>${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%"><i style="width:100%;background:var(--accent)"></i>${inner}</div></div></button>
+    <div class="abar"${zc ? ` style="background:${hexA(zc, 0.26)}"` : ''}>${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%"><i style="width:${tot ? ((1 - c.bo / tot) * 100).toFixed(2) : 100}%;background:var(--accent)"></i>${c.bo ? `<i style="width:${(c.bo / tot * 100).toFixed(2)}%;background:var(--bo)"></i>` : ''}${inner}</div></div>${c.bo ? `<div class="arow-bo">Facturado ${esc(fmtUc(sin ? 0 : c.val))} · <span class="bo-t">+BO ${esc(fmtUc(c.bo))}</span></div>` : ''}</button>
     ${zc ? `<span class="map-zn" style="color:${zc}" title="${esc(c.zona)}"><span>${esc(zonaCorta(c.zona))}</span></span>` : `<span class="map-var ${vr ? (c.var >= 0 ? 'pos' : 'neg') : ''}">${vr || (sin ? '' : '—')}</span>`}</li>`;
 }
 function listaMapa() {
@@ -2653,11 +2694,11 @@ function listaMapa() {
   if (f === 'sin') rows = rows.filter(c => c.tend.k === 'sin' && (!MAPA_UI.sinN || c.sinN === MAPA_UI.sinN));
   else if (f === 'cae') rows = rows.filter(c => c.tend === TEND.cae);
   else if (f === 'sube') rows = rows.filter(c => c.tend === TEND.sube);
-  const max = Math.max(1, ...rows.map(c => c.val)), m = S.metric === 'unid' ? 'unid' : 'fact';
+  const max = Math.max(1, ...rows.map(c => c.val + c.bo)), m = S.metric === 'unid' ? 'unid' : 'fact';
   $('#mapListT').textContent = 'Clientes · ' + alcance + (MAPA_UI.vend ? ' · ' + (MAPA.cli.find(c => c.vendedor === MAPA_UI.vend) || {}).vcod : '');
   $('#mapListS').textContent = f === 'sin'
     ? `${rows.length} sin compra${MAPA_UI.sinN ? ' hace ' + SIN_SEG[MAPA_UI.sinN] : ''} · contado desde ${perLabel(mesRefSin()).mes.toLowerCase()}`
-    : `${rows.length} cliente${rows.length === 1 ? '' : 's'} · ${METRIC_NAME[m].toLowerCase()} de ${lblSel().toLowerCase()} · variación ${lblVsMapa()}`;
+    : `${rows.length} cliente${rows.length === 1 ? '' : 's'} · ${METRIC_NAME[m].toLowerCase()} de ${lblSel().toLowerCase()} · variación ${lblVsMapa()}${rows.some(c => c.bo) ? ' (sobre lo facturado)' : ''}`;
   $$('#mapFiltro button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mlis === f)));
   $$('#mapRes [data-msin]').forEach(b => b.setAttribute('aria-pressed', String(f === 'sin' && MAPA_UI.sinN === +b.dataset.msin)));
   let h = '';
@@ -2691,7 +2732,7 @@ function fichaCliente(k) {
   const m = S.metric === 'unid' ? 'unid' : 'fact', sin = c.tend.k === 'sin';
   const dest = c.pos ? `https://www.google.com/maps/dir/?api=1&destination=${c.pos[0].toFixed(5)},${c.pos[1].toFixed(5)}` : '';
   const body = `<div class="stat3">
-      <div><span class="lbl">${esc(METRIC_NAME[m])}</span><b>${sin ? '—' : esc(fmtMetric(c.val, m))}</b><small>${esc(lblSel())}</small></div>
+      <div><span class="lbl">${esc(METRIC_NAME[m])}</span><b>${c.bo ? esc(fmtMetric((sin ? 0 : c.val) + c.bo, m)) : sin ? '—' : esc(fmtMetric(c.val, m))}</b><small>${esc(lblSel())}</small>${c.bo ? `<small class="bo-t">incluye BO ${esc(fmtUc(c.bo))}</small>` : ''}</div>
       <div><span class="lbl">Vs. 3 meses</span><b>${sin ? '—' : c.var == null ? '—' : fmtDelta(c.var, 0)}</b><span class="pill st-${c.tend.k === 'sin' ? 'neu' : c.tend.k}">${esc(c.tend.t)}</span></div>
       <div><span class="lbl">Última compra</span><b>${c.ult ? esc(fechaCorta(c.ult)) : '—'}</b><small>${c.ult ? esc(Math.round((parseISO(IDX.corte) - parseISO(c.ult)) / 864e5) + ' días') : 'sin compras'}</small></div>
     </div>
@@ -2699,10 +2740,11 @@ function fichaCliente(k) {
     <div class="ev" id="evBox"></div>
     <div class="btns">
       ${dest ? `<a class="btn btn-p" href="${dest}" target="_blank" rel="noopener">${ico('nav', 'sm')} Cómo llegar</a>` : ''}
+      <button class="btn btn-wa" id="btnWa">${ico('wa', 'sm')} WhatsApp</button>
       <button class="btn btn-g" data-det-dim="cliente" data-det-key="${esc(k)}">Ver detalle de ventas</button>
     </div>`;
   S.evCli = k; S.evAb = new Set();
-  openSheet(k, `${zonaCorta(c.zona)} · ${c.vendedor}`, body, () => evRender(true));
+  openSheet(k, `${zonaCorta(c.zona)} · ${c.vendedor}`, body, sh => { evRender(true); WA_LISTO = null; $('#btnWa', sh).onclick = ev => enviarWhatsApp(ev.currentTarget); });
   $$('#mapLista .map-row').forEach(b => b.classList.toggle('on', b.dataset.mcli === k));
 }
 
@@ -2719,18 +2761,25 @@ const evNombre = (d, v) => d === 'categoria' ? ({ Cer: 'Cerámica', Por: 'Porcel
 const evClave = (v, g) => g.map(d => evNombre(d, v[d])).join(' · ');
 function evRender(anim) {
   const el = $('#evBox'); if (!el) return;
+  if (WA_LISTO) { WA_LISTO = null; const w = $('#btnWa'); if (w) w.innerHTML = `${ico('wa', 'sm')} WhatsApp`; }   // cambió lo que se ve: el PDF se arma de nuevo
   const k = S.evCli, ps = perSel(), fin = ps[ps.length - 1], ini = fin.slice(0, 4) + '-01';
   const meses = []; for (let p = ini; p <= fin; p = mesMas(p, 1)) meses.push(p);
   const f = { ...S.f }; delete f.cliente; delete f.zona; delete f.vendedor;
   const grupos = evGrupos(), g0 = grupos[0];
   // árbol por mes: { t, hijos: Map }
-  const nodo = () => ({ t: 0, hijos: new Map() });
+  const nodo = () => ({ t: 0, b: 0, hijos: new Map() });   // t = facturado + BO · b = solo BO
   const porMes = new Map(meses.map(p => [p, nodo()])), tot0 = new Map();
   for (const v of DATA.ventas) {
     if (v.cliente !== k || !ventaOK(v) || !porMes.has(v._p) || !match(v, f)) continue;
     const u = v.unidades; let n = porMes.get(v._p); n.t += u;
     grupos.forEach(g => { const kk = evClave(v, g); if (!n.hijos.has(kk)) n.hijos.set(kk, nodo()); n = n.hijos.get(kk); n.t += u; });
     const k0 = evClave(v, g0); tot0.set(k0, (tot0.get(k0) || 0) + u);
+  }
+  let boTot = 0;                                         // v0.52: pedidos pendientes, en el mes de la extracción (siempre en m²)
+  if (porMes.has(boPer())) for (const x of boItems(boPer(), { ...f, cliente: k }, true)) {
+    const u = x.unidades; let n = porMes.get(boPer()); n.t += u; n.b += u; boTot += u;
+    grupos.forEach(g => { const kk = evClave(x, g); if (!n.hijos.has(kk)) n.hijos.set(kk, nodo()); n = n.hijos.get(kk); n.t += u; n.b += u; });
+    const k0 = evClave(x, g0); tot0.set(k0, (tot0.get(k0) || 0) + u);
   }
   // colores del primer nivel: marca → su color; si no, paleta por peso; top 5 + Resto
   const orden = [...tot0.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]), top = orden.slice(0, 5), hayResto = orden.length > 5;
@@ -2742,28 +2791,162 @@ function evRender(anim) {
       const i = a.indexOf(d);
       return `<button class="ev-d" data-evdim="${d}" aria-pressed="${i >= 0}">${EV_DIMS[d]}</button>${i >= 0 && i < a.length - 1 ? lnk(i) : ''}`;
     }).join('')}</div>`;
-  const ley = `<div class="mk-ley ev-ley">${top.map(kk => `<span><i style="background:${col(kk)}"></i>${esc(kk)}</span>`).join('')}${hayResto ? `<span><i style="background:${COL_RESTO}"></i>Resto</span>` : ''}</div>`;
+  const ley = `<div class="mk-ley ev-ley">${top.map(kk => `<span><i style="background:${col(kk)}"></i>${esc(kk)}</span>`).join('')}${hayResto ? `<span><i style="background:${COL_RESTO}"></i>Resto</span>` : ''}${boTot ? '<span><i style="background:var(--bo)"></i>Back order</span>' : ''}</div>`;
   const hijosHTML = (n, nivel, id) => {
     const hs = [...n.hijos.entries()].sort((x, y) => y[1].t - x[1].t);
     return hs.map(([kk, h]) => {
       const idn = id + '»' + kk, hoja = nivel >= grupos.length - 1, ab = S.evAb && S.evAb.has(idn);
       const dot = nivel === 0 ? `<i style="background:${col(kk)}"></i>` : '';
-      return `<li class="ev-sub nv${nivel}"><button ${hoja ? 'disabled' : `data-evn="${esc(idn)}"`} class="ev-sub-b"><span class="ev-tg">${hoja ? '' : ab ? '▼' : '▶'}</span><span class="ev-sn">${dot}${esc(kk)}</span><b>${esc(fmtUc(h.t))}</b><span class="ev-pc">${fmtPct(h.t / (n.t || 1), 0)}</span></button></li>${ab && !hoja ? hijosHTML(h, nivel + 1, idn) : ''}`;
+      return `<li class="ev-sub nv${nivel}"><button ${hoja ? 'disabled' : `data-evn="${esc(idn)}"`} class="ev-sub-b"><span class="ev-tg">${hoja ? '' : ab ? '▼' : '▶'}</span><span class="ev-sn">${dot}${esc(kk)}${h.b ? ` <span class="bo-t">BO ${esc(fmtUc(h.b))}</span>` : ''}</span><b>${esc(fmtUc(h.t))}</b><span class="ev-pc">${fmtPct(h.t / (n.t || 1), 0)}</span></button></li>${ab && !hoja ? hijosHTML(h, nivel + 1, idn) : ''}`;
     }).join('');
   };
   const filas = meses.map(p => {
     const n = porMes.get(p), W = n.t / max * 100, ab = S.evAb && S.evAb.has(p);
-    const segs = new Map(); n.hijos.forEach((h, kk) => { const kx = top.includes(kk) ? kk : '__r'; segs.set(kx, (segs.get(kx) || 0) + h.t); });
+    const segs = new Map(); n.hijos.forEach((h, kk) => { const kx = top.includes(kk) ? kk : '__r'; segs.set(kx, (segs.get(kx) || 0) + h.t - h.b); });
     const fill = [...segs.entries()].sort((x, y) => (x[0] === '__r' ? 99 : top.indexOf(x[0])) - (y[0] === '__r' ? 99 : top.indexOf(y[0])))
-      .map(([kk, x]) => `<i style="width:${(x / (n.t || 1) * 100).toFixed(2)}%;background:${kk === '__r' ? COL_RESTO : col(kk)}"></i>`).join('');
+      .map(([kk, x]) => `<i style="width:${(x / (n.t || 1) * 100).toFixed(2)}%;background:${kk === '__r' ? COL_RESTO : col(kk)}"></i>`).join('') + (n.b ? `<i style="width:${(n.b / n.t * 100).toFixed(2)}%;background:var(--bo)"></i>` : '');
     const txt = `<span class="abar-n">${esc(perLabel(p).corto)}${p === IDX.corte.slice(0, 7) ? ' · en curso' : ''}</span><span class="abar-v">${n.t ? esc(fmtUc(n.t)) : 'sin compras'}</span>`;
     const inner = W > 0.5 ? `<div class="abar-in" style="width:${(10000 / W).toFixed(2)}%">${txt}</div>` : '';
-    return `<li class="arow ev-row"><button class="arow-b" ${n.t ? `data-evn="${p}"` : 'disabled'} aria-expanded="${!!ab}"><div class="abar">${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%">${fill}${inner}</div></div></button></li>${ab ? `<li class="ev-open"><ul>${hijosHTML(n, 0, p)}</ul></li>` : ''}`;
+    return `<li class="arow ev-row"><button class="arow-b" ${n.t ? `data-evn="${p}"` : 'disabled'} aria-expanded="${!!ab}"><div class="abar">${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%">${fill}${inner}</div></div>${n.b ? `<div class="arow-bo">Facturado ${esc(fmtUc(n.t - n.b))} · <span class="bo-t">+BO ${esc(fmtUc(n.b))}</span></div>` : ''}</button></li>${ab ? `<li class="ev-open"><ul>${hijosHTML(n, 0, p)}</ul></li>` : ''}`;
   }).join('');
   el.innerHTML = `<div class="sub-t">Evolución de compras · m² · ${esc(perLabel(ini).corto)}–${esc(perLabel(fin).corto)} ${fin.slice(0, 4)}</div>
-    <p class="map-nota">${esc(fmtUc(totAnio))} m² en el año · tocá un mes para ver su mix</p>
+    <p class="map-nota">${esc(fmtUc(totAnio))} m² en el año${boTot ? ` (incluye BO ${esc(fmtUc(boTot))})` : ''}<span class="ev-tip"> · tocá un mes para ver su mix</span></p>
     ${selector}${ley}<ul class="alist ev-list">${filas}</ul>`;
   if (anim) animarBarras(el);
+}
+
+
+/* ---------- v0.52 · Ficha del cliente en PDF y envío por WhatsApp ----------
+   Se dibuja la ficha tal como está en pantalla (con los meses desplegados), sin botones, en un PDF de una página.
+   APK: abre WhatsApp con el PDF ya adjunto. iPhone y Android web: menú Compartir con el PDF adjunto (se elige WhatsApp).
+   Computadora: descarga el PDF y abre WhatsApp Web para adjuntarlo. Sin librerías ni servicios externos. */
+async function pdfDeFicha() {
+  const caja = document.createElement('div');
+  caja.className = 'pdf-caja';
+  caja.setAttribute('aria-hidden', 'true');
+  caja.style.cssText = 'position:absolute;left:-10000px;top:0;width:460px;pointer-events:none';
+  const est = document.createElement('style');
+  est.textContent = '.pdf-caja *{animation:none!important;transition:none!important}';
+  const c = $('#sheet').cloneNode(true);
+  c.style.cssText = 'transform:none;max-height:none;max-width:none;width:460px;overflow:visible;position:static;border-radius:0;padding:20px;box-shadow:none';
+  c.querySelectorAll('.btns,.close,.grab,.ev-ubic,.ev-mix,.ev-tip').forEach(x => x.remove());
+  c.querySelectorAll('.ev-tg').forEach(x => { x.style.visibility = 'hidden'; });
+  const h = document.createElement('div');
+  h.style.cssText = 'display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;color:var(--ink-2);padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)';
+  h.innerHTML = `<span>Pulso Comercial</span><span>Datos al ${esc(fechaCorta(IDX.corte))} ${esc(IDX.corte.slice(0, 4))}</span>`;
+  c.prepend(h);
+  caja.append(est, c); document.body.appendChild(caja);
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const R0 = c.getBoundingClientRect(), ESC = Math.min(2.5, 16000 / R0.height), W = Math.round(R0.width * ESC), H = Math.round(R0.height * ESC);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.scale(ESC, ESC); g.translate(-R0.left, -R0.top);
+    await pintarNodo(g, c);
+    const bin = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), jpg = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+    return pdfDeImagen(jpg, W, H, R0.width * 0.75, R0.height * 0.75);
+  } finally { caja.remove(); }
+}
+/** Dibuja un elemento y sus hijos en el lienzo: fondos, bordes, recortes, íconos y textos en su posición real. */
+async function pintarNodo(g, el) {
+  const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+  if (cs.display === 'none' || cs.visibility === 'hidden') return;
+  if (el.tagName.toLowerCase() === 'svg') { if (r.width && r.height) await pintarSVG(g, el, r); return; }
+  g.save();
+  g.globalAlpha *= +cs.opacity;
+  const rad = Math.min(parseFloat(cs.borderTopLeftRadius) * (/%/.test(cs.borderTopLeftRadius) ? r.width / 100 : 1) || 0, r.width / 2, r.height / 2);
+  const forma = () => { g.beginPath(); if (rad > 0) { g.moveTo(r.left + rad, r.top); g.arcTo(r.right, r.top, r.right, r.bottom, rad); g.arcTo(r.right, r.bottom, r.left, r.bottom, rad); g.arcTo(r.left, r.bottom, r.left, r.top, rad); g.arcTo(r.left, r.top, r.right, r.top, rad); g.closePath(); } else g.rect(r.left, r.top, r.width, r.height); };
+  if (r.width && r.height) {
+    if (!/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor)) { g.fillStyle = cs.backgroundColor; forma(); g.fill(); }
+    [['Top', r.left, r.top, r.width, 0], ['Bottom', r.left, r.bottom, r.width, 1]].forEach(([l, x, y, w, ab]) => { const b = parseFloat(cs['border' + l + 'Width']); if (b > 0 && rad < 5 && cs['border' + l + 'Style'] !== 'none') { g.fillStyle = cs['border' + l + 'Color']; g.fillRect(x, ab ? y - b : y, w, b); } });
+    if (/hidden|clip/.test(cs.overflowX) && cs.display !== 'inline') { forma(); g.clip(); }
+  }
+  for (const n of el.childNodes) {
+    if (n.nodeType === 3) pintarTexto(g, n, cs, el);
+    else if (n.nodeType === 1 && n.tagName !== 'STYLE') await pintarNodo(g, n);
+  }
+  g.restore();
+}
+function pintarTexto(g, n, cs, el) {
+  const t = n.textContent; if (!t.trim()) return;
+  g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; g.fillStyle = cs.color; g.textBaseline = 'alphabetic';
+  if ('letterSpacing' in g) g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+  const may = s => cs.textTransform === 'uppercase' ? s.toUpperCase() : s;
+  const rg = document.createRange(), lineas = [];
+  for (const m of t.matchAll(/\S+/g)) {                 // palabra por palabra, agrupadas por renglón
+    rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+    const q = rg.getClientRects()[0]; if (!q || !q.width) continue;
+    const u = lineas[lineas.length - 1];
+    if (u && Math.abs(u.top - q.top) < 3) { u.s += ' ' + m[0]; u.right = q.right; } else lineas.push({ s: m[0], top: q.top, left: q.left, right: q.right, h: q.height });
+  }
+  const fin = cs.textOverflow === 'ellipsis' ? el.getBoundingClientRect().right : Infinity;
+  lineas.forEach(l => {
+    let s = may(l.s);
+    if (l.right > fin + 1) { while (s.length > 1 && l.left + g.measureText(s + '…').width > fin) s = s.slice(0, -1); s = s.trimEnd() + '…'; }
+    const mt = g.measureText(s), as = mt.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.95, de = mt.fontBoundingBoxDescent || parseFloat(cs.fontSize) * 0.25;
+    g.fillText(s, l.left, l.top + (l.h - as - de) / 2 + as);
+  });
+}
+async function pintarSVG(g, el, r) {
+  const k = el.cloneNode(true), a = [el, ...el.querySelectorAll('*')], b = [k, ...k.querySelectorAll('*')];
+  a.forEach((x, i) => { const s = getComputedStyle(x); ['fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin'].forEach(p => { b[i].style[p] = s[p]; }); });
+  k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', r.width * 3); k.setAttribute('height', r.height * 3); k.style.width = k.style.height = '';
+  const im = new Image();
+  await new Promise(ok => { im.onload = ok; im.onerror = ok; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(k)); });
+  if (im.naturalWidth) g.drawImage(im, r.left, r.top, r.width, r.height);
+}
+/** PDF mínimo de una página con la imagen a página completa. */
+function pdfDeImagen(jpg, iw, ih, w, h) {
+  const enc = s => new TextEncoder().encode(s), partes = [], pos = []; let n = 0;
+  const add = x => { const u = typeof x === 'string' ? enc(x) : x; partes.push(u); n += u.length; };
+  const obj = (i, ...x) => { pos[i] = n; add(i + ' 0 obj\n'); x.forEach(add); add('\nendobj\n'); };
+  const cont = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} 0 0 cm /Im0 Do Q`;
+  add('%PDF-1.4\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w.toFixed(2)} ${h.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, `<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
+  obj(5, `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`);
+  const x = n;
+  add('xref\n0 6\n0000000000 65535 f \n' + [1, 2, 3, 4, 5].map(i => String(pos[i]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(partes, { type: 'application/pdf' });
+}
+function descargarBlob(blob, nombre) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+let WA_LISTO = null;                                     // PDF ya armado cuando el navegador pide un segundo toque
+async function enviarWhatsApp(bt) {
+  const k = S.evCli, rot = s => { bt.innerHTML = `${ico('wa', 'sm')} ${s}`; };
+  const nombre = 'Pulso_' + String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) + '_' + IDX.corte + '.pdf';
+  const Cap = window.Capacitor, nativa = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  const movil = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  bt.disabled = true; rot('Armando el PDF…');
+  try {
+    const blob = WA_LISTO || await pdfDeFicha(); WA_LISTO = null;
+    if (nativa) {
+      const P = Cap.Plugins && Cap.Plugins.PulsoWhatsApp;
+      const b64 = await new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1]); f.onerror = () => mal(f.error); f.readAsDataURL(blob); });
+      if (!P) throw new Error('Para enviar por WhatsApp hace falta instalar el APK nuevo.');
+      await P.enviar({ nombre, datos: b64 });
+    } else {
+      const file = new File([blob], nombre, { type: 'application/pdf' });
+      if (movil && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); }
+        catch (e) {
+          if (e.name === 'NotAllowedError') { WA_LISTO = blob; bt.disabled = false; rot('PDF listo · tocá para enviarlo'); return; }
+          if (e.name !== 'AbortError') throw e;
+        }
+      } else {
+        descargarBlob(blob, nombre);
+        const v = window.open(movil ? 'https://wa.me/' : 'https://web.whatsapp.com/', '_blank'); if (v) v.opener = null;
+        toast('PDF descargado: adjuntalo en el chat de WhatsApp');
+      }
+    }
+  } catch (e) { toast(e && e.message || 'No se pudo armar el PDF'); }
+  bt.disabled = false; rot('WhatsApp');
 }
 
 /** Clicks propios de la sección (se engancha antes que el manejador general). */
@@ -2862,7 +3045,7 @@ function prevPorDim(dim, f) {
    barra y variación % a la derecha; con Detalle, a la derecha: base, variación absoluta, variación % y
    % del total (cada una con su color, explicado en la leyenda). Botón Mix: barra apilada top 5 marcas + Resto. */
 const cliAcum = () => S.dimA === 'cliente' && vsPrevActivo('cliente');
-const RESTO = '__resto', COL_RESTO = '#A9AEB5';
+const BO_SEG = '__bo', RESTO = '__resto', COL_RESTO = '#A9AEB5';
 function topMarcas(f, n = 5) {
   const t = new Map();
   for (const v of DATA.ventas) {
@@ -2895,7 +3078,7 @@ function vsPrevHTML(real, prev) {
   const d = real - prev, pct = real / prev - 1, pos = d >= 0;
   return `<div class="arow-vs"><span class="vs-l">vs. ${esc(lblPrevCompleto())} ${esc(fmtMetric(prev))}</span><b class="${pos ? 'pos' : 'neg'}">${fmtDelta(pct, 1)}</b><span class="${pos ? 'pos' : 'neg'}">${pos ? '+' : '−'}${esc(fmtMetric(Math.abs(d)))}</span></div>`;
 }
-const valorDe = (a, m = S.metric) => m === 'unid' ? a.rU : m === 'precio' ? (a.rU ? a.rF / a.rU : 0) : a.rF;
+const valorDe = (a, m = S.metric) => m === 'unid' ? a.rU + (a.bU || 0) : m === 'precio' ? (a.rU ? a.rF / a.rU : 0) : a.rF;
 
 /** Mezcla por marca de cada elemento de una dimensión (para apilar la barra). */
 function mezclaMarca(dim, f) {
@@ -2924,22 +3107,24 @@ function segmentos(dim, k, mezcla, marcaFija) {
  */
 function barraHTML(o) {
   const { e, cal } = o, m = S.metric;
-  const real = valorDe(o.a);
+  const real = valorDe(o.a), bo = m === 'unid' ? o.a.bU || 0 : 0, ratio = ratioBO(e, bo ? o.a : null);
   const conObj = !esAcum() && !o.sinObj && e.obj > 0;
   let W, val, foot;
   if (conObj) {
-    W = Math.min(100, (e.ratio || 0) * 100);
-    val = fmtPct(e.ratio, 0);
-    foot = `${pill(e.estado)}<span>${fmtMetric(e.real)} de ${fmtMetric(e.obj)}${e.obj > e.real ? ' · falta ' + fmtMetric(e.obj - e.real) : ''}</span>`;
+    W = Math.min(100, (ratio || 0) * 100);
+    val = fmtPct(ratio, 0);
+    foot = `${pill(bo ? { k: e.estado.k, t: fmtPct(e.ratio, 0) + ' facturado' } : e.estado)}<span>${fmtMetric(real)} de ${fmtMetric(e.obj)}${e.obj > real ? ' · falta ' + fmtMetric(e.obj - real) : ''}</span>`;
   } else {
     W = o.max > 0 ? Math.min(100, real / o.max * 100) : 0;
     val = fmtMetric(real, m);
     const part = m !== 'precio' && o.total > 0 ? fmtPct(real / o.total, 0) + ' del total' : '';
-    const extra = !esAcum() && !o.sinObj ? '<span class="pill st-neu">Sin objetivo</span>' : e.obj > 0 && m !== 'precio' ? `<span class="mini-st st-${e.estado.k}">${fmtPct(e.ratio, 0)} del objetivo</span>` : '';
+    const extra = !esAcum() && !o.sinObj ? '<span class="pill st-neu">Sin objetivo</span>' : e.obj > 0 && m !== 'precio' ? `<span class="mini-st st-${e.estado.k}">${fmtPct(ratio, 0)} del objetivo</span>` : '';
     foot = `${extra}<span>${[part, o.sub].filter(Boolean).join(' · ')}</span>`;
   }
-  const segs = o.segs || segmentos(o.dim, o.k, o.mezcla, o.marca);
-  const fill = segs.map(([mk, p]) => `<i style="width:${(p * 100).toFixed(2)}%;background:${mk === RESTO ? COL_RESTO : mk ? colorMarca(mk) : 'var(--accent)'}"></i>`).join('');
+  let segs = o.segs || segmentos(o.dim, o.k, o.mezcla, o.marca);
+  if (bo) { const p = Math.min(1, bo / real); segs = (p < 1 ? segs.map(([mk, x]) => [mk, x * (1 - p)]) : []).concat([[BO_SEG, p]]); }
+  const lineaBO = bo ? `<div class="arow-bo">Facturado ${esc(fmtUc(o.a.rU))} · <span class="bo-t">+BO ${esc(fmtUc(bo))}</span></div>` : '';
+  const fill = segs.map(([mk, p]) => `<i style="width:${(p * 100).toFixed(2)}%;background:${mk === BO_SEG ? 'var(--bo)' : mk === RESTO ? COL_RESTO : mk ? colorMarca(mk) : 'var(--accent)'}"></i>`).join('');
   const pace = o.prev != null && o.max > 0 && o.prev > 0 ? `<span class="abar-prev" style="left:${Math.min(100, o.prev / o.max * 100).toFixed(2)}%" title="${esc(lblPrevCompleto())}"></span>` : '';
   const txt = `<span class="abar-n">${o.rank ? `<b class="rk">#${o.rank}</b> ` : ''}${esc(o.nombre)}</span><span class="abar-v">${esc(val)}</span>`;
   const inner = W > 0.5 ? `<div class="abar-in" style="width:${(10000 / W).toFixed(2)}%">${txt}</div>` : '';
@@ -2947,11 +3132,11 @@ function barraHTML(o) {
   const det = o.det ? ` data-det-dim="${o.det[0]}" data-det-key="${esc(o.det[1])}"` : o.toggle ? ` data-tree="${esc(o.toggle)}"` : '';
   if (o.cliAcum) return `<li class="arow">${tog}<button class="arow-b"${det}><div class="acli">
     <div class="abar"><span class="abar-tk" style="left:25%"></span><span class="abar-tk" style="left:50%"></span><span class="abar-tk" style="left:75%"></span>
-      ${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%">${fill}${inner}</div>${pace}</div>${derCliAcum(real, o.prev, o.total)}</div></button></li>`;
+      ${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%">${fill}${inner}</div>${pace}</div>${derCliAcum(real, o.prev, o.total)}</div>${lineaBO}</button></li>`;
   return `<li class="arow nv${o.nivel || 0}">${tog}<button class="arow-b"${det}>
     <div class="abar"><span class="abar-tk" style="left:25%"></span><span class="abar-tk" style="left:50%"></span><span class="abar-tk" style="left:75%"></span>
       ${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%">${fill}${inner}</div>${pace}</div>
-    ${o.prev !== undefined ? vsPrevHTML(real, o.prev) : ''}${S.detalle ? `<div class="arow-f">${foot}</div>` : ''}</button></li>`;
+    ${lineaBO}${o.prev !== undefined ? vsPrevHTML(real, o.prev) : ''}${S.detalle ? `<div class="arow-f">${foot}</div>` : ''}</button></li>`;
 }
 /** Lista plana para cualquier dimensión (Marca, Categoría, Cliente, Zona, Vendedor y el detalle). */
 function listaBarras(dim, rows, cal, f) {
@@ -2986,11 +3171,12 @@ function arbolProducto(cal) {
   const conPrev = vsPrevActivo('sku'), psPrev = new Set(persPrevCompletos());
   if (conPrev) for (const v of DATA.ventas) if (psPrev.has(v._p) && ventaOK(v) && match(v, f)) bajar(v, false).forEach(n => { n.prev += (S.metric === 'unid' ? v.unidades : fv(v)) * factorPrev(); });
   for (const v of DATA.ventas) if (enSel(v._p) && ventaOK(v) && match(v, f)) bajar(v, false).forEach(n => { n.a.rF += fv(v); n.a.rU += v.unidades; n.a.rFo += v.unidades * v._po; n.mk.set(v.marca, (n.mk.get(v.marca) || 0) + (S.metric === 'unid' ? v.unidades : fv(v))); });
+  for (const b of boItems(SEL, f)) bajar(b, false).forEach(n => { n.a.bU = (n.a.bU || 0) + b.unidades; });   // v0.52
   const prods = new Map(((DATA.maestros || {}).productos || []).map(x => [x.sku, x]));
   const orden = (a, b) => {
     const ea = evalua(a[1].a, cal), eb = evalua(b[1].a, cal);
     if (S.orden === 'venta' || esAcum()) return valorDe(b[1].a) - valorDe(a[1].a);
-    const ka = ea.ratio == null ? 9 : ea.ratio, kb = eb.ratio == null ? 9 : eb.ratio;
+    const ka = ea.ratio == null ? 9 : ratioBO(ea, a[1].a), kb = eb.ratio == null ? 9 : ratioBO(eb, b[1].a);
     return S.orden === 'mejor' ? kb - ka : ka - kb;
   };
   const html = [];
@@ -3031,6 +3217,11 @@ function marimekkoHTML(f) {
     let cc = cats.get(c); if (!cc) cats.set(c, cc = { t: 0, mk: new Map() });
     cc.t += x; cc.mk.set(v.marca, (cc.mk.get(v.marca) || 0) + x);
   }
+  for (const b of boItems(SEL, f)) {                     // v0.52: el back order suma a su categoría y marca (franja celeste)
+    const c = b.categoria || '—'; let cc = cats.get(c); if (!cc) cats.set(c, cc = { t: 0, mk: new Map() });
+    cc.t += b.unidades; cc.mk.set(b.marca, (cc.mk.get(b.marca) || 0) + b.unidades);
+    cc.bo = cc.bo || new Map(); cc.bo.set(b.marca, (cc.bo.get(b.marca) || 0) + b.unidades);
+  }
   const tot = [...cats.values()].reduce((t, c) => t + c.t, 0);
   if (!tot) return '';
   const lista = [...cats.entries()].sort((a, b) => b[1].t - a[1].t);
@@ -3044,6 +3235,8 @@ function marimekkoHTML(f) {
     [...cc.mk.entries()].sort((a, b) => b[1] - a[1]).forEach(([mk, v]) => {
       const h = H * v / cc.t;
       s += `<rect class="mk-seg" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h - 1.5).toFixed(1)}" rx="3" fill="${colorMarca(mk)}"><title>${esc(nombre)} · ${esc(mk)}: ${fmtPct(v / cc.t, 0)} (${esc(fmtMetric(v, m))})</title></rect>`;
+      const vb = cc.bo && cc.bo.get(mk) || 0, hb = vb ? Math.max(0, h - 1.5) * vb / v : 0;
+      if (hb > 0.5) s += `<rect x="${x.toFixed(1)}" y="${(y + h - 1.5 - hb).toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${hb.toFixed(1)}" rx="2" class="c-bo"/>`;
       if (h > 16 && w > 34) s += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2 + 4).toFixed(1)}" text-anchor="middle" class="mk-l">${fmtPct(v / cc.t, 0)}</text>`;
       if (h > 32 && w > 60) s += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2 + 17).toFixed(1)}" text-anchor="middle" class="mk-l2">${esc(mk)}</text>`;
       y += h;
@@ -4479,6 +4672,8 @@ const I = {
   sim: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
   list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   nav: '<path d="M3 11 21 3l-8 18-2-8z"/>',
+  ayuda: '<circle cx="12" cy="12" r="9"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6.9c0 1.9-2.8 2.4-2.8 4M12 17.2v.1"/>',
+  wa: '<path d="M4 20l1.3-4A8.2 8.2 0 1 1 8.4 19z"/><path d="M8.5 12h7M8.5 9h7M8.5 15h4"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
 };
 const ico = (k, cls = '') => `<svg viewBox="0 0 24 24" class="ico ${cls}" aria-hidden="true">${I[k]}</svg>`;
@@ -4680,13 +4875,20 @@ function boPer() {
   return f && !isNaN(f) ? f.getFullYear() + '-' + pad(f.getMonth() + 1) : IDX.corte.slice(0, 7);
 }
 const boActivo = () => !!S.bo && S.metric === 'unid' && hayBO();
-/** m² de back order para el período y filtro (0 si el botón está apagado o la métrica no es Cantidad). */
+/** v0.52 · Filas de back order que entran en un período y filtro (vacío si está apagado o la métrica no es Cantidad). */
+function boItems(periodo, f, siempre) {
+  if (!(siempre ? S.bo && hayBO() : boActivo()) || !coincidePer(boPer(), periodo)) return [];
+  return DATA.backOrder.items.filter(b => enScope(b) && match(b, f));
+}
+/** m² de back order para el período y filtro. */
 function boU(periodo, f) {
-  if (!boActivo() || !coincidePer(boPer(), periodo)) return 0;
   let u = 0;
-  for (const b of DATA.backOrder.items) if (enScope(b) && match(b, f)) u += b.unidades;
+  for (const b of boItems(periodo, f)) u += b.unidades;
   return u;
 }
+/** % logrado contando el back order (si no hay, el % facturado). */
+const ratioBO = (e, a) => a && a.bU && e.obj > 0 ? (e.real + a.bU) / e.obj : e.ratio;
+const boNota = f => boU(SEL, f) > 0 ? `<div class="bo-nota"><i></i><span>En celeste, back order (pedidos pendientes de facturar al ${esc(boFechaTxt())}) sumado a lo facturado: +${esc(fmtUc(boU(SEL, f)))}</span></div>` : '';
 const boFechaTxt = () => { const d = new Date(DATA.backOrder.fecha); return isNaN(d) ? '' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 
 /** Agregado de objetivos y ventas del periodo para un filtro. */
@@ -4713,6 +4915,7 @@ function aggPorDim(periodo, dim, f) {
   const get = k => { let a = m.get(k); if (!a) { a = { oF: 0, oU: 0, rF: 0, rU: 0, rFo: 0 }; m.set(k, a); } return a; };
   for (const o of DATA.objetivos) if (coincidePer(o.periodo, periodo) && enScope(o) && match(o, f) && valDim(o, dim) != null) { const a = get(valDim(o, dim)); a.oF += o.unidades * o.precio; a.oU += o.unidades; }
   for (const v of DATA.ventas) if (coincidePer(v._p, periodo) && ventaOK(v) && match(v, f) && valDim(v, dim) != null) { const a = get(valDim(v, dim)); a.rF += fv(v); a.rU += v.unidades; a.rFo += v.unidades * v._po; }
+  for (const b of boItems(periodo, f)) if (valDim(b, dim) != null) { const a = get(valDim(b, dim)); a.bU = (a.bU || 0) + b.unidades; }   // v0.52
   return m;
 }
 
@@ -4808,7 +5011,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.51</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.53</p></div>`;
 }
 
 /* ============================================================================
@@ -4865,7 +5068,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.51</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.53</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -4936,7 +5139,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.51</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.53</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -4969,14 +5172,15 @@ function mostrarLogin() {
     const volver = us.filter(x => x.rol === LOGIN.rol).length > 1 ? 'usuario' : 'rol';
     h = `<button class="back" data-lback="${volver}">${ico('chevL', 'sm')} Volver</button>
       <div class="who"><span class="pic">${fotoHTML(u)}</span><b>${esc(LOGIN.usuario)}</b><span class="pill st-neu">${LOGIN.rol === 'aprobador' ? 'Aprobador' : 'Vendedor'}</span></div>
-      <form id="loginForm" novalidate style="display:flex;flex-direction:column;gap:12px">
+      ${u && INTENTOS.bloqueado(u) ? `<p class="espera" role="alert"><b>Usuario bloqueado en este equipo.</b><br>Hubo 7 contraseñas incorrectas. Pedile a tu aprobador una contraseña nueva; cuando la publique, tocá el botón.</p><button class="btn btn-p" id="loginBuscar" type="button">Ya tengo la contraseña nueva</button><div class="err" id="loginBloq" role="alert"></div>`
+      : u && INTENTOS.espera(u) ? `<p class="espera" role="alert"><b>Contraseña incorrecta.</b><br>Podés volver a probar en <b id="loginEsp">60</b> segundos.<br>Con 7 errores, el usuario se bloquea en este equipo.</p>` : `<form id="loginForm" novalidate style="display:flex;flex-direction:column;gap:12px">
         <label for="loginPin" class="hdr-s" style="text-align:center">Contraseña</label>
         <input class="pin" id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" required>
         <div class="err" id="loginErr" role="alert"></div>
         <button class="btn btn-p" type="submit">Ingresar</button>
-      </form>`;
+      </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.51${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.53${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -4984,10 +5188,17 @@ function mostrarLogin() {
     f.onsubmit = ev => {
       ev.preventDefault();
       const u = usuarios().find(x => x.usuario === LOGIN.usuario && x.rol === LOGIN.rol);
-      if (u && String(u.clave) === pin.value.trim()) iniciarSesion(u);
-      else { $('#loginErr').textContent = 'Contraseña incorrecta. Probá de nuevo.'; pin.value = ''; pin.focus(); }
+      if (!u || INTENTOS.bloqueado(u) || INTENTOS.espera(u)) { mostrarLogin(); return; }
+      if (String(u.clave) === pin.value.trim()) { INTENTOS.ok(u); iniciarSesion(u); return; }
+      const q = INTENTOS.error(u);                       // v0.53
+      if (q <= 0 || INTENTOS.espera(u)) { mostrarLogin(); return; }
+      $('#loginErr').textContent = 'Contraseña incorrecta. ' + (q <= 4 ? `Quedan ${q} intentos antes del bloqueo.` : 'Probá de nuevo.'); pin.value = ''; pin.focus();
     };
   }
+  const bb = $('#loginBuscar');
+  if (bb) bb.onclick = async () => { bb.disabled = true; bb.textContent = 'Buscando…'; const g = (DATA.meta || {}).generado; await sincronizar(true); if (SES || $('#login').hidden || SIN_DATOS) return; mostrarLogin(); const p = $('#loginBloq'); if (p) p.textContent = (DATA.meta || {}).generado === g ? 'Todavía no hay una contraseña nueva publicada, o no hay conexión.' : 'Los datos se actualizaron, pero tu contraseña sigue siendo la misma.'; };
+  clearTimeout(mostrarLogin.t);
+  if ($('#loginEsp')) { const paso = () => { const u = usuarios().find(x => x.usuario === LOGIN.usuario && x.rol === LOGIN.rol), e = $('#loginEsp'); if (!e || SES) return; const s = u ? INTENTOS.espera(u) : 0; if (s <= 0) { mostrarLogin(); return; } e.textContent = s; mostrarLogin.t = setTimeout(paso, 500); }; paso(); }
 }
 function elegirRol(rol) {
   const lista = usuarios().filter(u => u.rol === rol);
@@ -5075,7 +5286,8 @@ function render() {
   else if (t === 'vc') renderVC();
   else { renderDatos(); $('#scr-datos').insertAdjacentHTML('afterbegin', `<button class="volver" data-act="volverDatos">${ico('chevR', 'sm')}<span>Volver</span></button>`); }
   ajustarBanda(); encabezadoScroll();
-  REG.seccion(t);   // v0.51
+  if (!TOUR.activo()) REG.seccion(t);   // v0.51 (el tutorial no cuenta como visita)
+  TOUR.pedir();
   // Animación de carga de barras: al entrar a una solapa o cambiar mes, métrica o filtros.
   const clave = [t, S.periodo, JSON.stringify(S.rango), S.metric, JSON.stringify(S.f), S.dimA].join('|');
   if (clave !== ultimaVista) { ultimaVista = clave; animarBarras($('#scr-' + t)); }
@@ -5305,7 +5517,8 @@ function heroDesglose(cal) {
       fill = `<i class="hd-so">sin objetivo</i>`;
       val = e.real ? axisFmt(e.real, m) : '—';
     } else {
-      fill = `<i class="hd-f" style="width:${Math.min(100, (r || 0) * 100).toFixed(1)}%"></i>`;
+      const wR = Math.min(100, (r || 0) * 100), wB = m === 'unid' && a.bU ? Math.min(100 - wR, a.bU / e.obj * 100) : 0;
+      fill = `<i class="hd-f" style="width:${wR.toFixed(1)}%"></i>${wB > 0 ? `<i class="hd-f" style="left:${wR.toFixed(1)}%;width:${wB.toFixed(1)}%;background:var(--bo)"></i>` : ''}`;
       val = r == null ? '—' : fmtPct(r, 0);
     }
     const vo = e.real != null && e.obj && m !== 'precio' ? `<small class="hd-vo">${esc(axisFmt(e.real, m))}/${esc(axisFmt(e.obj, m).replace(/^(US)?\$/, ''))}</small>` : '';
@@ -5433,6 +5646,7 @@ function sheetAjustes() {
   if (puede) filas.push(`<div class="menu-i aj-i"><span class="mi">${ico('money')}</span><span class="grow"><b>Moneda</b><span class="sub">TC ${NF0.format(tcUsd())} · solo aprobador</span></span><span class="aj-seg"><button data-act="moneda" data-mon="ARS" aria-pressed="${!enUSD()}">AR</button><button data-act="moneda" data-mon="USD" aria-pressed="${enUSD()}">US</button></span></div>`);
   filas.push(`<div class="menu-i aj-i"><span class="mi" style="font-weight:800;font-size:15px">Aa</span><span class="grow"><b>Tamaño de letra</b><span class="sub">En este equipo</span></span><span class="aj-seg">${[80, 100, 120].map(z => `<button data-fz="${z}" aria-pressed="${(S.fz || 80) === z}">${z}%</button>`).join('')}</span></div>`);
   if (!esVend()) filas.push(`<button class="menu-i aj-i" data-act="irDatos"><span class="mi">${ico('file')}</span><span class="grow"><b>Datos</b><span class="sub">Archivo, clave de acceso, registros manuales y ayuda</span></span>${ico('chevR', 'sm chev')}</button>`);
+  filas.push(`<button class="menu-i aj-i" data-act="tutorial"><span class="mi">${ico('ayuda')}</span><span class="grow"><b>Ver tutorial</b><span class="sub">Recorrido guiado por la app · 2 minutos</span></span>${ico('chevR', 'sm chev')}</button>`);
   filas.push(`<button class="menu-i aj-i" data-act="cargar"><span class="mi">${ico('refresh')}</span><span class="grow"><b>Actualizar datos</b><span class="sub">${esc(lineaInfo())}</span></span>${ico('chevR', 'sm chev')}</button>`);
   openSheet('Opciones', '', `<div class="menu aj">${filas.join('')}</div>`);
 }
@@ -5534,7 +5748,7 @@ const ORDENES = { venta: 'Mayor venta', mejor: 'Mejor cumplimiento', peor: 'Peor
 function filasDim(dim, f, cal) {
   const mm = aggPorDim(SEL, dim, f);
   const rows = [...mm.entries()].map(([k, a]) => ({ k, a, e: evalua(a, cal) }));
-  const key = r => S.orden === 'venta' ? -(S.metric === 'unid' ? r.a.rU : r.a.rF) : (r.e.ratio == null ? 9 : (S.orden === 'mejor' ? -r.e.ratio : r.e.ratio));
+  const key = r => S.orden === 'venta' ? -(S.metric === 'unid' ? valorDe(r.a, 'unid') : r.a.rF) : (r.e.ratio == null ? 9 : (S.orden === 'mejor' ? -ratioBO(r.e, r.a) : ratioBO(r.e, r.a)));
   return rows.sort((x, y) => key(x) - key(y));
 }
 function subInfo(dim, k) {
@@ -5580,7 +5794,7 @@ function renderAnalisis() {
       <button class="link-btn" data-act="detalle" aria-pressed="${S.detalle}">${ico('list', 'sm')} Detalle</button>
       ${S.metric === 'precio' && esAcum() && S.dimA === 'categoria' ? `<button class="link-btn" data-act="verApertura" aria-pressed="${!!S.verApertura}">${ico('sliders', 'sm')} Apertura${aperturaPersonalizada() ? ' · personalizada' : ''}</button>` : ''}</div></div>
     ${cliAcum() ? leyendaCliAcum() : vsPrevActivo(S.dimA) ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Marca negra = ${esRango() ? `total de ${esc(lblPrevCompleto())} completo` : `promedio mensual de los 3 meses cerrados previos (${esc(lblPrevCompleto().replace('prom. ', ''))})`} (piso a superar) · debajo, la variación en % y absoluta</div>` : ''}
-    ${S.metric === 'precio' && esAcum() ? (S.dimA === 'categoria' ? precioArbol() : precioPromedioLista(S.dimA)) : S.metric === 'precio' && !esAcum() ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Centro = precio objetivo · escala ±6%</div>
+    ${boNota(S.f)}${S.metric === 'precio' && esAcum() ? (S.dimA === 'categoria' ? precioArbol() : precioPromedioLista(S.dimA)) : S.metric === 'precio' && !esAcum() ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Centro = precio objetivo · escala ±6%</div>
     <ul class="rows">${rows.map(r => rowHTML(S.dimA, r, cal)).join('') || '<li class="card-s">Sin datos para este filtro.</li>'}</ul>`
     : `${S.dimA === 'categoria' ? marimekkoHTML(S.f) : cliAcum() ? (S.mixCli ? leyendaMix(S.f) : '') : leyendaMarcas(S.dimA)}<ul class="alist${cliAcum() ? ' cli-acum' + (S.detalle ? ' det' : '') : ''}">${(S.dimA === 'sku' ? arbolProducto(cal) : listaBarras(S.dimA, rows, cal, S.f)) || '<li class="card-s">Sin datos para este filtro.</li>'}</ul>`}`;
 }
@@ -5588,15 +5802,17 @@ function renderAnalisis() {
 /* ============================================================================
    F. EQUIPO
    ============================================================================ */
-function ringSVG(r, k) {
+function ringSVG(r, k, rb) {
   const R = 22, C = 2 * Math.PI * R, v = Math.max(0, Math.min(1, r || 0));
   const col = { good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', neu: 'var(--bar)', real: 'var(--accent)' }[k];
+  const vb = rb > r ? Math.max(0, Math.min(1, rb)) : 0;   // v0.52: arco celeste = facturado + back order (queda por debajo del real)
   return `<svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true"><circle cx="27" cy="27" r="${R}" fill="none" stroke="var(--track)" stroke-width="6"/>
+    ${vb ? `<circle class="ring-v" cx="27" cy="27" r="${R}" fill="none" stroke="var(--bo)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * vb).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/>` : ''}
     <circle class="ring-v" cx="27" cy="27" r="${R}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * v).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/></svg>`;
 }
 function renderEquipo() {
   const el = $('#scr-equipo'), cal = calSel();
-  const rows = filasDim('vendedor', S.f, cal).sort((x, y) => (y.e.ratio ?? -1) - (x.e.ratio ?? -1));
+  const rows = filasDim('vendedor', S.f, cal).sort((x, y) => (ratioBO(y.e, y.a) ?? -1) - (ratioBO(x.e, x.a) ?? -1));
   // Mes en curso (Facturación / Cantidad): color según la proyección de cierre vs. objetivo
   const enCurso = S.metric !== 'precio' && !cal.closed && !cal.future && cal.elapsed > 0;
   rows.forEach(r => {
@@ -5619,13 +5835,14 @@ function renderEquipo() {
       <div><b>${cuenta.warn}</b><span class="pill st-warn">${ico('alert')}${lbl[1]}</span></div>
       <div><b>${cuenta.bad}</b><span class="pill st-bad">${ico('down')}${lbl[2]}</span></div>
     </div>${enCurso ? '<p class="map-nota" style="margin:-4px 2px 12px">Mes en curso: el anillo muestra el % logrado (real vs. objetivo). La proyección de cierre va debajo de cada nombre y define el resumen de arriba (verde ≥ 100% · amarillo ≥ 92% · rojo menor).</p>' : ''}` : ''}
-    <ul class="rows">${rows.map((r, i) => {
-      const val = S.metric === 'precio' ? (r.e.ratio == null ? '—' : fmtDelta(r.e.ratio - 1)) : fmtPct(r.e.ratio, 0);
+    ${boNota(S.f)}<ul class="rows">${rows.map((r, i) => {
+      const rb = ratioBO(r.e, r.a), bo = r.a.bU || 0;
+      const val = S.metric === 'precio' ? (r.e.ratio == null ? '—' : fmtDelta(r.e.ratio - 1)) : fmtPct(rb, 0);
       const ringV = S.metric === 'precio' ? (r.e.ratio == null ? 0 : (r.e.ratio - 0.9) / 0.2) : r.e.ratio;
       return `<li><button class="row" data-det-dim="vendedor" data-det-key="${esc(r.k)}"><div class="person">
         <span class="rank">${i + 1}</span><span class="avatar pic ${i < 3 && r.col.k === 'good' ? 'top' : ''}" style="font-size:24px">${(() => { const u = usuarios().find(x => x.usuario === r.k && x.rol === 'vendedor'); return fotoHTML(u || { usuario: r.k }); })()}</span>
-        <div class="row-name" style="flex:1">${esc(r.k)}<small>${esc(subInfo('vendedor', r.k))}</small><small style="color:var(--ink-2)">${S.metric === 'precio' ? 'Precio ' + (r.e.real == null ? '—' : fmtMoneyFull(r.e.real)) : fmtMetric(r.e.real) + ' de ' + fmtMetric(r.e.obj) + (r.proy != null ? ` <span class="eq-proy">· proyección ${fmtPct(r.proy, 0)}</span>` : '')}</small></div>
-        <div class="ring">${ringSVG(ringV, colAnillo(r))}<span>${val}</span></div></div></button></li>`;
+        <div class="row-name" style="flex:1">${esc(r.k)}<small>${esc(subInfo('vendedor', r.k))}</small><small style="color:var(--ink-2)">${S.metric === 'precio' ? 'Precio ' + (r.e.real == null ? '—' : fmtMoneyFull(r.e.real)) : fmtMetric(r.e.real + bo) + ' de ' + fmtMetric(r.e.obj) + (bo ? ` · <span class="bo-t">BO ${esc(fmtUc(bo))}</span>` : '') + (r.proy != null ? ` <span class="eq-proy">· proyección ${fmtPct(r.proy, 0)}</span>` : '')}</small></div>
+        <div class="ring">${ringSVG(ringV, colAnillo(r), bo ? rb : null)}<span>${val}</span></div></div></button></li>`;
     }).join('')}</ul>`;
 }
 
@@ -5668,7 +5885,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.51 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.53 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -5725,7 +5942,7 @@ function geoV2(raw) {
 }
 function expandirV2(raw) {
   const errores = [];
-  const usuarios = (raw.usuarios || []).map(u => ({ codigo: String(u.codigo || '').trim(), usuario: String(u.usuario || u.codigo || '').trim(), rol: u.rol === 'aprobador' ? 'aprobador' : 'vendedor', clave: String(u.clave ?? ''), foto: u.foto || '' })).filter(u => u.usuario && u.clave);
+  const usuarios = (raw.usuarios || []).map(u => ({ codigo: String(u.codigo || '').trim(), usuario: String(u.usuario || u.codigo || '').trim(), rol: u.rol === 'aprobador' ? 'aprobador' : 'vendedor', clave: String(u.clave ?? ''), foto: u.foto || '', ...(['omitible', 'no'].includes(u.tour) ? { tour: u.tour } : {}) })).filter(u => u.usuario && u.clave);
   const nombreDe = cod => { const u = usuarios.find(x => x.codigo && x.codigo === cod); return u ? u.usuario : cod; };
   const clientes = (raw.clientes || []).map(c => ({ ...c, vendedorNombre: nombreDe(c.vendedor) }));
   const cliMap = new Map(clientes.map(c => [c.cliente, c]));
@@ -5854,7 +6071,7 @@ function limpio(d, conOrigen) {
     const meta = { ...d.meta }; if (!conOrigen) { delete meta._origen; delete meta._cargado; }
     const vivos = new Set(d.ventas.map(v => String(v.id)));
     const base = (d.raw.ventas || []).filter(v => v.origen !== 'manual' && vivos.has(String(v.id)));
-    const usuarios = (d.usuarios || []).map(u => ({ codigo: u.codigo || '', usuario: u.usuario, rol: u.rol, clave: u.clave, foto: u.foto || '' }));
+    const usuarios = (d.usuarios || []).map(u => ({ codigo: u.codigo || '', usuario: u.usuario, rol: u.rol, clave: u.clave, foto: u.foto || '', ...(u.tour ? { tour: u.tour } : {}) }));
     return { ...d.raw, version: 2, meta, usuarios, ventas: base.concat(d.ventas.filter(esManual).map(ventaV2)) };
   }
   const meta = { ...d.meta }; if (!conOrigen) delete meta._origen;
@@ -5867,7 +6084,8 @@ function limpio(d, conOrigen) {
 function jsonTexto(d) {
   if (d.version === 2) {
     const L2 = arr => (arr && arr.length) ? '[\n    ' + arr.map(r => JSON.stringify(r)).join(',\n    ') + '\n  ]' : '[]';
-    return '{\n  "version": 2,\n  "meta": ' + JSON.stringify(d.meta) + ',\n' + ['usuarios', 'baseGeneral', 'productos', 'clientes', 'baseCliente', 'objetivos', 'ventas'].map(k => `  "${k}": ${L2(d[k])}`).join(',\n') + '\n}\n';
+    return '{\n  "version": 2,\n  "meta": ' + JSON.stringify(d.meta) + ',\n' + ['usuarios', 'baseGeneral', 'productos', 'clientes', 'baseCliente', 'objetivos', 'ventas'].map(k => `  "${k}": ${L2(d[k])}`)
+      .concat(Object.keys(d).filter(k => !['version', 'meta', 'usuarios', 'baseGeneral', 'productos', 'clientes', 'baseCliente', 'objetivos', 'ventas'].includes(k) && d[k] !== undefined).map(k => `  ${JSON.stringify(k)}: ${JSON.stringify(d[k])}`)).join(',\n') + '\n}\n';   // v0.53: también mapa y back order
   }
   const L = arr => arr.length ? '[\n    ' + arr.map(r => JSON.stringify(r)).join(',\n    ') + '\n  ]' : '[]';
   return `{\n  "meta": ${JSON.stringify(d.meta)},\n${d.usuarios ? `  "usuarios": ${L(d.usuarios)},\n` : ''}  "objetivos": ${L(d.objetivos)},\n  "ventas": ${L(d.ventas)}\n}\n`;
@@ -5989,6 +6207,7 @@ function sheetDetalle(dim, key, sub2) {
     </div>
     <div class="preview"><span>Vendido<br><b>${fmtMoney(a.rF)}</b></span><span style="text-align:right">Objetivo<br><b>${fmtMoney(a.oF)}</b></span></div>
     <div class="preview"><span>Cantidad<br><b>${fmtInt(a.rU)}</b></span><span style="text-align:right">Objetivo<br><b>${fmtInt(a.oU)}</b></span></div>
+    ${a.bU ? `<div class="preview"><span>Back order<br><b class="bo-t">+${fmtInt(a.bU)}</b></span><span style="text-align:right">Cantidad con BO<br><b>${fmtInt(a.rU + a.bU)}${a.oU ? ' · ' + fmtPct((a.rU + a.bU) / a.oU, 0) : ''}</b></span></div>` : ''}
     ${opciones.length ? `<div class="list-head"><div class="card-t" style="font-size:15px">Apertura por</div></div>
     <div class="seg scroll" id="subSeg" style="margin-bottom:12px">${opciones.map(k => `<button data-sub="${k}" aria-pressed="${k === sub2}">${DIMS_A[k]}</button>`).join('')}</div>
     ${S.metric === 'precio' && esAcum() && ['sku', 'cliente'].includes(sub2) ? `<div id="detRows">${precioPromedioLista(sub2, { base: f2, quitar: ['zona', 'vendedor', 'cliente'].includes(dim) ? dim : null })}</div>`
@@ -6219,6 +6438,7 @@ document.addEventListener('click', ev => {
     case 'ubcolsreset': S.ubCols = null; render(); break;
     case 'verAperturaUB': S.verAperturaUB = !S.verAperturaUB; renderUB(); break;
     case 'ubreset': S.aperturaUB = null; S.ubUnir = null; UB_EST.clear(); render(); break;
+    case 'tutorial': closeSheet(); setTimeout(() => TOUR.iniciar(true), 330); break;
     case 'bo': S.bo = !S.bo; { const y = window.scrollY; render(); window.scrollTo({ top: y }); }
       toast(!S.bo ? 'Back order oculto' : S.metric === 'unid' ? `Back order sumado · extraído ${boFechaTxt()}` : 'Back order activo: se suma en Cantidad (m²)'); if ($('#sheet .aj')) sheetAjustes(); break;
     case 'moneda': { const nm = t.dataset.mon || (S.moneda === 'USD' ? 'ARS' : 'USD'); if (nm === S.moneda) break; S.moneda = nm; } { const y = window.scrollY; render(); window.scrollTo({ top: y }); } toast(S.moneda === 'USD' ? `Valores en dólares · TC ${NF0.format(tcUsd())}` : 'Valores en pesos'); if ($('#sheet .aj')) sheetAjustes(); break;
@@ -6290,6 +6510,8 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
     const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if (!App || typeof App.addListener !== 'function') return;
     App.addListener('backButton', () => {
+      if ($('#apkMin')) { App.exitApp(); return; }
+      if (TOUR.activo()) return;
       if (!$('#login').hidden) { if (LOGIN.paso !== 'rol') { LOGIN.paso = LOGIN.paso === 'clave' && usuarios().filter(u => u.rol === LOGIN.rol).length > 1 ? 'usuario' : 'rol'; mostrarLogin(); } else App.exitApp(); return; }
       if (!$('#sheetWrap').hidden) { closeSheet(); return; }
       if (S.tab !== 'inicio') { S.tab = 'inicio'; render(); window.scrollTo({ top: 0 }); return; }
@@ -6307,7 +6529,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.51';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.53';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6331,10 +6553,10 @@ const REG = (() => {
     const disp = /iphone|ipod/i.test(ua) ? 'iPhone' : ios ? 'iPad' : /android/i.test(ua) ? 'Android' : /windows/i.test(ua) ? 'PC Windows' : /macintosh|mac os/i.test(ua) ? 'Mac' : 'PC';
     return disp + (inst ? ' · web instalada' : ' · navegador');
   }
-  function anotar(evento, detalle) {
-    if (!SES || !url()) return;
+  function anotar(evento, detalle, quien) {              // quien: usuario sin sesión (bloqueo por intentos)
+    const s = quien || SES; if (!s || !url()) return;
     const d = new Date(), dia = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, hora = `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
-    cola.push({ id: hex(8), fecha: dia + ' ' + hora, dia, hora, usuario: SES.usuario, rol: SES.rol, evento, detalle: detalle || '', plataforma: plataforma(), version: VER, equipo: equipo() });
+    cola.push({ id: hex(8), fecha: dia + ' ' + hora, dia, hora, usuario: s.usuario, rol: s.rol, evento, detalle: detalle || '', plataforma: plataforma(), version: VER, equipo: equipo() });
     if (cola.length > MAX) cola = cola.slice(-MAX);
     guardarCola();
     clearTimeout(tEnvio); tEnvio = setTimeout(() => enviar(false), 4000);
@@ -6366,7 +6588,255 @@ const REG = (() => {
   return { anotar, enviar, seccion, apertura, ingreso, activo: () => !!url(), pendientes: () => cola.length };
 })();
 
+/* ============================================================================
+   v0.53 · VERSIÓN, BLOQUEO POR INTENTOS Y TUTORIAL
+   ============================================================================ */
+/** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
+    La última mínima conocida se recuerda, así no se esquiva sin conexión. */
+const VERSION_APP = '0.53', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
+function pintarApkMin(min) {
+  const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
+  if (!vieja) { if (el) el.remove(); return; }
+  if (el) return;
+  el = document.createElement('div'); el.id = 'apkMin'; el.className = 'apk-min'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = `<h1>Hay que actualizar la app</h1><p>Tenés la versión ${VERSION_APP} y la mínima es la ${esc(min)}. Pedile la versión nueva a tu aprobador e instalala encima de esta: no se pierde nada.</p><button type="button">Volver a comprobar</button>`;
+  el.querySelector('button').onclick = controlApk;
+  document.body.appendChild(el);
+}
+async function controlApk() {
+  const Cap = window.Capacitor;
+  if (!REMOTO || !(Cap && Cap.isNativePlatform && Cap.isNativePlatform())) return;
+  pintarApkMin(store.get(KEY_APKMIN));
+  try {
+    const r = await fetch(REMOTO.base + 'version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const m = String((await r.json()).apkMin || '');
+    if (m && !/^\d+(\.\d+)*$/.test(m)) return;
+    store.set(KEY_APKMIN, m); pintarApkMin(m);
+  } catch (e) { /* sin conexión: vale la última conocida */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') controlApk(); });
+
+/** Intentos de contraseña por usuario en este equipo: 5.º y 6.º error, espera de 1 minuto; 7.º, bloqueo hasta que la
+    contraseña publicada sea otra (se cambia en el conversor). */
+const INTENTOS = (() => {
+  const KEY = 'pulsoComercial.v1.intentos', PAUSA = 5, TOPE = 7, SEG = 60;
+  let m = {}; try { m = JSON.parse(store.get(KEY) || '{}') || {}; } catch (e) { m = {}; }
+  const id = u => u.rol + '|' + u.usuario, guardar = () => store.set(KEY, JSON.stringify(m));
+  const huella = s => { let h = 2166136261; for (const c of 'pulso·' + s) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h.toString(36); };
+  const de = u => { const x = m[id(u)]; if (x && x.clave !== huella(u.clave)) { delete m[id(u)]; guardar(); return null; } return x || null; };   // contraseña nueva: empieza de cero
+  return {
+    error(u) {
+      const x = de(u) || { n: 0, clave: huella(u.clave) }; x.n++;
+      if (x.n >= PAUSA && x.n < TOPE) x.hasta = Date.now() + SEG * 1000;
+      m[id(u)] = x; guardar();
+      if (x.n === TOPE) REG.anotar('bloqueo', TOPE + ' contraseñas incorrectas', u);
+      return TOPE - x.n;
+    },
+    ok(u) { delete m[id(u)]; guardar(); },
+    bloqueado: u => { const x = de(u); return !!x && x.n >= TOPE; },
+    espera: u => { const x = de(u); return x && x.n < TOPE && x.hasta ? Math.min(SEG, Math.max(0, Math.ceil((x.hasta - Date.now()) / 1000))) : 0; },
+  };
+})();
+
+/** Recorrido guiado de primer ingreso. Un paso resalta un elemento y tapa el resto; los pasos de acción avanzan solo
+    al tocarlo. El elemento se vuelve a buscar en cada cuadro porque la pantalla se redibuja entera. */
+const TOUR = (() => {
+  const KEY = 'pulsoComercial.v1.tutorial';
+  let est = {}; try { est = JSON.parse(store.get(KEY) || '{}') || {}; } catch (e) { est = {}; }
+  const id = () => SES ? SES.rol + '|' + SES.usuario : '', guardar = () => store.set(KEY, JSON.stringify(est));
+  const modo = () => (usuarioActual() || {}).tour || 'obligatorio';
+  const hoja = () => !$('#sheetWrap').hidden && $('#sheetWrap').classList.contains('open');
+  const conMapa = () => { const g = geoDatos(); return !!(g.zonas.length || g.cds.length || g.suc.length); };
+  const tab = t => () => $(`.tab[data-tab="${t}"]`);
+  let A = null, agenda = 0;
+  const PASOS = [
+    { k: 'hola', tab: 'inicio', t: () => `¡Hola, ${esc(SES.usuario.split(' ')[0])}!`, x: 'Pulso te muestra cómo van tus ventas contra el objetivo. Este recorrido dura unos 2 minutos: en algunos pasos vas a tocar la app de verdad.', b: 'Empezar' },
+    { k: 'info', tab: 'inicio', arriba: 1, sel: () => $('#hdrSub'), t: '¿De cuándo son los datos?', x: 'Acá ves hasta qué fecha y hora llega la información. Se actualiza sola al abrir la app.' },
+    { k: 'mes', tab: 'inicio', arriba: 1, sel: () => $('.period-mid'), t: 'Elegí el período', x: 'Toda la app responde al mes que elijas acá.', a: 'Tocá el mes', ok: hoja,
+      luego: { sel: () => $('#sheet .per-ops'), t: 'Meses, trimestres o años', x: 'Podés ver un mes, varios juntos o un rango libre. Más abajo están las otras opciones.' } },
+    { k: 'metrica', tab: 'inicio', arriba: 1, antes: () => { A.m0 = S.metric; A.m1 = S.metric === 'unid' ? 'fact' : 'unid'; }, sel: () => $(`#metricSeg [data-m="${A.m1}"]`), t: 'Pesos, metros o precio', x: 'Estos tres botones cambian lo que se mide en toda la app.', a: () => `Tocá ${METRIC_NAME[A.m1]}`, ok: () => S.metric === A.m1 },
+    { k: 'arco', tab: 'inicio', sel: () => $('#scr-inicio .hero .gauge') || $('#scr-inicio .hero'), t: 'Tu avance del período', x: () => S.metric === 'precio' ? 'Acá ves cómo está tu precio contra el objetivo.' : 'El número grande es el % logrado del objetivo. La marca sobre el arco señala dónde cerrarías al ritmo actual.' },
+    { k: 'desglose', tab: 'inicio', si: () => !!$('#scr-inicio .hero-exp'), antes: () => { if (HERO_ABIERTO) { HERO_ABIERTO = false; render(); } }, sel: () => $('#scr-inicio .hero-exp'), t: 'Abrí el detalle', x: 'Esta flecha muestra de dónde sale el avance.', a: 'Tocá la flecha', ok: () => HERO_ABIERTO,
+      luego: { sel: () => $('#scr-inicio .hero-desg'), t: 'Quién suma y quién falta', x: 'Cada barra es una parte de tu venta. Tocándolas se abren un nivel más.' } },
+    { k: 'diarias', tab: 'inicio', sel: () => $('#dailyChart') || $('#cDaily'), t: 'Ventas día por día', x: 'Tocá una barra para ver ese día. Con doble toque se abre qué se vendió y a quién.' },
+    { k: 'filtros', tab: 'inicio', arriba: 1, sel: () => $('#chips [data-act="filtros"]'), t: 'Filtrá lo que quieras ver', x: 'Zona, cliente, marca, producto y más. El filtro vale para toda la app.', a: 'Tocá el ícono de filtros', ok: hoja,
+      luego: { sel: () => $('#sheet .fsels > *'), t: 'Uno o varios valores', x: 'Abrí una lista y marcá lo que te interesa. Los filtros activos quedan a la vista para quitarlos con un toque.' } },
+    { k: 'analisis', tab: 'inicio', sel: tab('analisis'), t: 'Análisis: el ranking completo', x: 'Desde esta barra te movés entre las secciones.', a: 'Tocá Análisis', ok: () => S.tab === 'analisis' },
+    { k: 'dim', tab: 'analisis', arriba: 1, antes: () => { A.d0 = S.dimA; }, sel: () => $('#dimSeg'), t: 'Mirá la venta por donde quieras', x: 'Marca, categoría, producto, cliente o zona. Después, tocá cualquier barra para ver su detalle.', a: 'Elegí otra opción', ok: () => S.dimA !== A.d0 },
+    { k: 'equipo', tab: 'analisis', si: () => !esVend(), sel: tab('equipo'), t: 'Cómo viene cada vendedor', x: 'El ranking del equipo, con el avance y la proyección de cada uno.', a: 'Tocá Equipo', ok: () => S.tab === 'equipo',
+      luego: { sel: () => $('#scr-equipo .rows > li'), t: 'Una fila por persona', x: 'El anillo es el % logrado. Tocando una fila ves sus clientes y productos.' } },
+    { k: 'zonas', tab: () => esVend() ? 'analisis' : 'equipo', sel: tab('mapa'), t: 'Zonas: tus clientes en el mapa', x: 'Quién crece, quién cae y quién dejó de comprar.', a: 'Tocá Zonas', ok: () => S.tab === 'mapa' },
+    { k: 'cliente', tab: 'mapa', si: conMapa, sel: () => $('#mapLista .map-row'), t: 'Abrí la ficha de un cliente', x: 'Debajo del mapa está la lista. Cada cliente tiene su propia ficha.', a: 'Tocá este cliente', ok: () => hoja() && !!$('#btnWa'),
+      luego: { sel: () => $('#sheet .btns'), t: 'Listo para salir a la calle', x: '“Cómo llegar” abre el mapa. “WhatsApp” arma un PDF de la ficha para enviarlo.' } },
+    { k: 'opciones', tab: 'mapa', arriba: 1, sel: () => $('#btnActualizar'), t: 'Opciones', x: 'El engranaje guarda los ajustes de la app.', a: 'Tocá el engranaje', ok: () => hoja() && !!$('#sheet .aj'),
+      luego: { sel: () => $('#sheet [data-act="tutorial"]'), t: 'El tutorial queda acá', x: () => `${hayBO() ? 'En esta lista también ves los pedidos pendientes, ' : 'En esta lista también '}cambiás el tamaño de la letra y actualizás los datos.`, b: 'Terminar' } },
+  ];
+  const v = f => typeof f === 'function' ? f() : f;
+
+  function pedir() {                                     // se llama en cada render: arranca solo si a este usuario le falta
+    if (A || agenda || !SES || modo() === 'no' || (est[id()] || {}).fin) return;
+    agenda = setInterval(() => {
+      if (!SES || SIN_DATOS || NECESITA_CONEXION) { clearInterval(agenda); agenda = 0; return; }
+      if (document.getElementById('intro') || $('#apkMin') || !$('#login').hidden || !$('#sheetWrap').hidden) return;
+      clearInterval(agenda); agenda = 0;
+      if (modo() !== 'no' && !(est[id()] || {}).fin) iniciar(false);
+    }, 200);
+  }
+  function iniciar(manual) {
+    if (A || !SES) return;
+    const guardado = !manual && (est[id()] || {}).paso;
+    A = { manual, de: id(), i: 0, fase: null, previo: { metric: S.metric, dimA: S.dimA, hero: HERO_ABIERTO } };
+    irTab('inicio');
+    A.pasos = PASOS.filter(p => !p.si || p.si());
+    A.i = Math.max(0, A.pasos.findIndex(p => p.k === guardado));
+    const d = document.createElement('div'); d.className = 'tour'; d.id = 'tour';
+    d.innerHTML = '<div class="tour-h"></div><div class="tour-b"></div><div class="tour-t" role="dialog" aria-modal="true" aria-live="polite" tabindex="-1"></div>';
+    document.body.appendChild(d); document.body.classList.add('tour-on');
+    A.el = d; A.h = d.querySelector('.tour-h'); A.b = d.querySelector('.tour-b'); A.t = d.querySelector('.tour-t');
+    if (!A.i) REG.anotar('tutorial', manual ? 'lo volvió a ver' : 'empezó');
+    entrar(); A.raf = requestAnimationFrame(cuadro);
+  }
+  function irTab(t) { if (S.tab !== t) { S.tab = t; render(); } }
+  function entrar() {
+    const p = A.pasos[A.i];
+    if (!A.manual) { est[A.de] = { ...(est[A.de] || {}), paso: p.k }; guardar(); }
+    irTab(v(p.tab));
+    if (p.antes) p.antes();
+    if (p.arriba) window.scrollTo({ top: 0, behavior: 'instant' });
+    fase(p, !!p.a);
+  }
+  function fase(f, accion) {
+    A.fase = f; A.accion = accion; A.tocado = 0; A.falta = 0; A.salida = false; A.ocupado = false; A.pos = ''; A.visto = false;
+    A.el.classList.toggle('accion', accion);
+    const n = A.i + 1, N = A.pasos.length, omit = A.manual ? 'Salir' : modo() === 'omitible' ? 'Omitir tutorial' : '';
+    A.t.className = 'tour-t';
+    A.t.innerHTML = `<div class="tour-p"><span>Paso ${n} de ${N}</span><span class="br"><i style="width:${((n - 1) / N * 100).toFixed(1)}%"></i></span></div><h2>${v(f.t)}</h2><p>${v(f.x)}</p>
+      <div class="tour-a">${omit ? `<button class="om" data-tour="om">${omit}</button>` : ''}${accion ? `<span class="ac">👆 ${esc(v(f.a))}</span>` : `<button class="go" data-tour="ok">${v(f.b) || 'Siguiente'}</button>`}</div>`;
+    const mio = A; requestAnimationFrame(() => { if (A !== mio || A.fase !== f) return; const br = A.t.querySelector('.br i'); if (br) br.style.width = (n / N * 100).toFixed(1) + '%'; (A.t.querySelector('[data-tour="ok"]') || A.t).focus({ preventScroll: true }); });
+  }
+  const blanco = () => { const e = A && A.fase && A.fase.sel ? A.fase.sel() : null; return e && e.getClientRects().length ? e : null; };
+  /** Deja el elemento a la vista, lejos del encabezado fijo y con lugar para el globo. */
+  function mostrarEl(e) {
+    if (A.fase === A.pasos[A.i] && A.fase.arriba) return;
+    if (e.closest('.nav-wrap')) return;
+    const r = e.getBoundingClientRect(), enHoja = e.closest('#sheet');
+    if (enHoja) { enHoja.scrollTop += r.top - enHoja.getBoundingClientRect().top - Math.max(70, (enHoja.clientHeight - r.height) / 2); return; }
+    const alto = 140, libre = innerHeight - alto - 100;
+    window.scrollTo({ top: Math.max(0, scrollY + r.top - (r.height > libre * .45 ? alto : alto + (libre - r.height) / 3)), behavior: 'instant' });
+  }
+  function cuadro(ts) {
+    if (!A) return;
+    A.raf = requestAnimationFrame(cuadro);
+    if (!SES || id() !== A.de || !$('#login').hidden || $('#apkMin')) { quitar(); return; }   // se cerró la sesión o venció la clave: se retoma después
+    const f = A.fase; if (!f || A.ocupado) return;
+    if (A.fin) { ubicar(null); return; }
+    const e = blanco();
+    if (f.sel && !e) { A.falta = A.falta || ts; if (ts - A.falta > 3000) emergencia(); if (ts - A.falta > 400) ubicar(null); return; }
+    A.falta = 0;
+    if (e && !A.visto) { A.visto = true; mostrarEl(e); }
+    ubicar(e);
+    if (A.accion) {
+      if (A.tocado && f.ok()) { bien(e); return; }
+      if (A.tocado && ts - A.tocado > 10000) emergencia();
+    }
+  }
+  /** Coloca el foco y el globo: abajo, arriba o al costado, donde entre; si no entra, contra el borde con más lugar. */
+  function ubicar(e) {
+    const W = innerWidth, H = innerHeight, M = 12, G = 14, tw = A.t.offsetWidth, th = A.t.offsetHeight, ms = Math.max(M, window.Capacitor ? 36 : M);
+    let L, T, R, B, x, y;
+    if (!e) { L = R = W / 2; T = B = H / 2; x = (W - tw) / 2; y = Math.max(ms, (H - th) / 2); }
+    else {
+      const r = e.getBoundingClientRect(), pd = 6;
+      let top = 0, bot = H; const sh = e.closest('#sheet'); if (sh) { const q = sh.getBoundingClientRect(); top = q.top; bot = q.bottom; }
+      L = Math.max(4, r.left - pd); T = Math.max(4, top, r.top - pd); R = Math.min(W - 4, r.right + pd); B = Math.max(T, Math.min(H - 4, bot, r.bottom + pd));
+      const ab = H - B, ar = T; x = Math.max(M, Math.min(W - tw - M, (L + R) / 2 - tw / 2));
+      if (ab >= th + G + M) y = B + G; else if (ar >= th + G + ms) y = T - G - th;
+      else if (W - R >= tw + G + M) { x = R + G; y = Math.max(ms, Math.min(H - th - M, (T + B - th) / 2)); }
+      else if (L >= tw + G + M) { x = L - G - tw; y = Math.max(ms, Math.min(H - th - M, (T + B - th) / 2)); }
+      else y = ab >= ar ? H - th - M : ms;
+    }
+    const pos = [L, T, R, B, x, y].map(Math.round).join();
+    if (pos === A.pos) return; A.pos = pos;
+    const q = (n, p) => { n.style.left = p[0] + 'px'; n.style.top = p[1] + 'px'; };
+    q(A.h, [L, T]); A.h.style.width = R - L + 'px'; A.h.style.height = B - T + 'px'; A.h.style.opacity = 1; A.h.style.visibility = 'visible';
+    A.h.classList.toggle('sin', !e); q(A.t, [x, y]);
+    A.b.style.clipPath = e && A.accion ? `polygon(0 0,0 100%,${L}px 100%,${L}px ${T}px,${R}px ${T}px,${R}px ${B}px,${L}px ${B}px,${L}px 100%,100% 100%,100% 0)` : 'none';
+  }
+  function emergencia() {
+    if (A.salida || A.t.querySelector('[data-tour="ok"]')) return;
+    A.salida = true;
+    const c = A.t.querySelector('.ac'); if (c) c.outerHTML = '<button class="go" data-tour="ok">Continuar</button>'; A.pos = '';
+  }
+  function bien(e) {
+    A.ocupado = true;
+    const r = (e || A.t).getBoundingClientRect(), k = document.createElement('div'); k.className = 'tour-ok'; k.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg>';
+    k.style.left = Math.max(40, Math.min(innerWidth - 40, (r.left + r.right) / 2)) + 'px'; k.style.top = Math.max(40, Math.min(innerHeight - 40, (r.top + r.bottom) / 2)) + 'px'; A.el.appendChild(k);
+    const mio = A; setTimeout(() => { k.remove(); if (A === mio) avanzar(); }, 550);
+  }
+  function avanzar() {
+    const p = A.pasos[A.i];
+    if (A.fase === p && p.luego && (!A.accion || p.ok())) { fase(p.luego, false); return; }
+    A.ocupado = true;
+    const mio = A, seguir = () => { if (A !== mio) return; if (A.i + 1 >= A.pasos.length) { final(); return; } A.i++; entrar(); };
+    if (!$('#sheetWrap').hidden) { closeSheet(); setTimeout(seguir, 330); } else seguir();
+  }
+  function completar(detalle) { if (!A.manual || !(est[A.de] || {}).fin) est[A.de] = { fin: new Date().toISOString() }; guardar(); REG.anotar('tutorial', detalle); }
+  function final() {
+    completar(A.manual ? 'lo terminó de nuevo' : 'terminó');
+    A.fin = true; A.accion = false; A.fase = { fin: 1 }; A.ocupado = false; A.pos = ''; A.el.classList.remove('accion');
+    A.t.className = 'tour-t tour-fin';
+    A.t.innerHTML = `<div class="em">🏆</div><h2>¡Recorrido completo!</h2><p>Ya conocés Pulso. Si querés repasar algo, está en el engranaje, en “Ver tutorial”.</p><div class="tour-a"><button class="go" data-tour="fin">Ir a la app</button></div>`;
+    const c = ['#FFC857', '#2E9E5B', '#5FA8D3', '#E8833A', '#8A5CD0'];
+    for (let i = 0; i < 46; i++) { const s = document.createElement('i'); s.className = 'tour-cf'; s.style.cssText = `left:${Math.random() * 100}%;background:${c[i % 5]};animation-duration:${1.8 + Math.random() * 1.8}s;animation-delay:${Math.random() * .7}s`; A.el.insertBefore(s, A.t); }
+    A.t.querySelector('button').focus({ preventScroll: true });
+  }
+  function quitar() {
+    const p = A.previo; cancelAnimationFrame(A.raf); A.el.remove(); document.body.classList.remove('tour-on'); A = null;
+    S.metric = p.metric; S.dimA = p.dimA; HERO_ABIERTO = p.hero; guardarUI();
+  }
+  function salir() {
+    const cerrar = () => { quitar(); S.tab = 'inicio'; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    A.ocupado = true;
+    if (!$('#sheetWrap').hidden) { closeSheet(); const mio = A; setTimeout(() => { if (A === mio) cerrar(); }, 330); } else cerrar();
+  }
+  /* Guardia: mientras dura el recorrido solo responden el globo y, en los pasos de acción, el elemento resaltado. */
+  const permitido = t => { if (A.t.contains(t)) return true; if (!A.accion || A.ocupado || A.salida) return false; const e = blanco(); return !!e && e.contains(t); };
+  const guardia = ev => {
+    if (!A || !(ev.target instanceof Node) || ev.target.closest && ev.target.closest('.pwa-upd')) return;
+    if (!permitido(ev.target)) {
+      ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault();
+      if (ev.type === 'click' && !A.ocupado) { A.t.classList.remove('no'); void A.t.offsetWidth; A.t.classList.add('no'); }
+      return;
+    }
+    if (ev.type !== 'click') return;
+    const b = ev.target.closest('[data-tour]');
+    if (b && A.t.contains(b)) {
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      if (A.ocupado) return;
+      if (b.dataset.tour === 'ok') avanzar();
+      else if (b.dataset.tour === 'fin') salir();
+      else { if (!A.manual) completar('lo omitió en el paso ' + (A.i + 1)); salir(); }
+    } else if (!A.t.contains(ev.target)) A.tocado = A.tocado || performance.now();
+  };
+  ['pointerdown', 'mousedown', 'touchstart', 'touchmove', 'wheel', 'click', 'dblclick', 'contextmenu'].forEach(t => window.addEventListener(t, guardia, { capture: true, passive: false }));
+  window.addEventListener('keydown', ev => {
+    if (!A) return;
+    if (ev.key === 'Tab') {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      const e = A.accion ? blanco() : null, l = [...(e ? (e.matches('button,a') ? [e] : e.querySelectorAll('button,a')) : []), ...A.t.querySelectorAll('button')];
+      if (l.length) l[(l.indexOf(document.activeElement) + (ev.shiftKey ? l.length - 1 : 1) + l.length) % l.length].focus({ preventScroll: true });
+      return;
+    }
+    if (ev.key === 'Escape' && A.manual && !A.ocupado) { ev.preventDefault(); ev.stopImmediatePropagation(); salir(); return; }
+    if (!((ev.key === 'Enter' || ev.key === ' ') && permitido(document.activeElement) && document.activeElement !== A.t)) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+  }, true);
+  return { pedir, iniciar, activo: () => !!A };
+})();
+
 (async function init() {
+  controlApk();
   try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
 aplicarLetra();
   let d = null, origen = 'Demo';
