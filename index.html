@@ -2089,7 +2089,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.57 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.58 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -4852,6 +4852,8 @@ const skuDe = r => r.marca + ' · ' + r.producto;
 const valDim = (r, dim) => dim === 'sku' ? skuDe(r) : r[dim];
 
 const kLinea = r => [r.marca, r.categoria || '', r.producto, r.gp || '', r.calidad || ''].join('|');
+/* v0.58 · Power BI trae "Fabricado"; cualquier otro texto es Importado. "Nacional" se acepta como sinónimo. Vacío = sin dato. */
+const origP = x => { const s = sinAcento(String(x || '').trim()); return !s ? '' : /^(fabricad|nacional)/.test(s) ? 'Fabricado' : 'Importado'; };
 const kLineaO = r => kLinea(r) + '|' + (r.origenP || '');   // v0.57
 const kProd = r => [r.marca, r.categoria || '', r.producto].join('|');
 const kProdC = r => kProd(r) + '|' + (r.calidad || '');
@@ -4867,7 +4869,7 @@ function buildIndex() {
   const lineas = new Map();        // marca|categoria|producto|gp|calidad|origen → datos de BASE GENERAL
   const lineasK = new Map();       // ídem sin origen (respaldo cuando la venta no lo trae o no está en BASE GENERAL)
   const M = d.maestros || {};
-  (M.baseGeneral || []).forEach(l => { lineas.set(kLineaO(l), l); if (!lineasK.has(kLinea(l))) lineasK.set(kLinea(l), l); });
+  (M.baseGeneral || []).forEach(l => { if (l.origenP) l.origenP = origP(l.origenP); lineas.set(kLineaO(l), l); if (!lineasK.has(kLinea(l))) lineasK.set(kLinea(l), l); });
   (M.clientes || []).forEach(c => clienteInfo.set(c.cliente, { zona: c.zona, vendedor: c.vendedorNombre || c.vendedor, vendCod: c.vendedor, descCliente: c.descCliente, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '' }));
 
   d.objetivos.forEach(o => {
@@ -5094,7 +5096,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.57</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.58</p></div>`;
 }
 
 /* ============================================================================
@@ -5151,7 +5153,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.57</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.58</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5222,7 +5224,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.57</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.58</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5263,7 +5265,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.57${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.58${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5632,12 +5634,12 @@ function heroDesglose(cal) {
       <span class="hd-n${hoja ? ' hoja' : ''}">${tog ? `<span class="hd-t">${tog.abierto ? '▾' : '▸'}</span>` : ''}${esc(nombre)}</span><span class="hd-b">${fill}</span><span class="hd-v"><b>${val}</b>${vo}</span></button>`;
   };
   const orden = (x, y) => valorDe(y[1], m === 'precio' ? 'fact' : m) - valorDe(x[1], m === 'precio' ? 'fact' : m);
-  // v0.57 · Canal ▶ Origen ▶ Categoría ▶ (Calidad si es Nacional o no hay origen; Producto si es de otro origen)
+  // v0.57 · Canal ▶ Origen ▶ Categoría ▶ (Calidad si es Fabricado o no hay origen; Producto si es de otro origen)
   const conOr = (IDX.valores.origenP || []).length > 0, NOM = { categoria: nomCat, origenP: k => k || 'Sin origen', calidad: k => k || 'Sin calidad', producto: k => k };
   const rama = (dim, f, nivel, pre, quitar) => [...aggPorDim(SEL, dim, f).entries()].filter(([k, a]) => (k || dim === 'origenP' || dim === 'calidad') && (a.rU || a.rF || a.oU || a.bU))
     .sort(dim === 'calidad' ? (x, y) => String(x[0]).localeCompare(String(y[0])) : orden).map(([k, a]) => {
       const f2 = { ...f, [dim]: k }, id = pre + '»' + dim + ':' + k, or = f2.origenP;
-      const sig = dim === 'origenP' ? 'categoria' : dim !== 'categoria' ? null : conOr && typeof or === 'string' && or && sinAcento(or) !== 'nacional' ? 'producto' : conCal ? 'calidad' : null;
+      const sig = dim === 'origenP' ? 'categoria' : dim !== 'categoria' ? null : conOr && typeof or === 'string' && or && or !== 'Fabricado' ? 'producto' : conCal ? 'calidad' : null;
       const ab = !!sig && HERO_AB.has(id);
       return barra(quitar ? sinObj(a) : a, NOM[dim](k), nivel, sig ? { act: 'heroRama', k: id, abierto: ab } : null, !sig) + (ab ? rama(sig, f2, nivel + 1, id, quitar) : '');
     }).join('');
@@ -5988,7 +5990,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.57 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.58 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6052,14 +6054,14 @@ function expandirV2(raw) {
   const zonaVend = new Map(); clientes.forEach(c => { if (!zonaVend.has(c.zona)) zonaVend.set(c.zona, c.vendedorNombre); });
   // v0.38: canales del cliente. Los objetivos van por zona: llevan la lista de canales de los clientes de su zona.
   const zonaCan = new Map(); clientes.forEach(c => { let z = zonaCan.get(c.zona); if (!z) zonaCan.set(c.zona, z = { d: new Set(), t: new Set() }); if (c.canalDist) z.d.add(c.canalDist); if (c.canalTipo) z.t.add(c.canalTipo); });
-  const objetivos = (raw.objetivos || []).map(o => ({ periodo: o.periodo, zona: o.zona, canalDist: [...((zonaCan.get(o.zona) || {}).d || [])], canalTipo: [...((zonaCan.get(o.zona) || {}).t || [])], vendedor: zonaVend.get(o.zona) || 'Sin asignar', marca: o.marca, categoria: o.categoria || '', producto: o.producto, calidad: String(o.calidad || '').trim(), origenP: String(o.origenP || '').trim(), unidades: +o.cantidad || 0, precio: +o.precioObjetivo || 0, precioLista: +o.precioLista || 0 }))
+  const objetivos = (raw.objetivos || []).map(o => ({ periodo: o.periodo, zona: o.zona, canalDist: [...((zonaCan.get(o.zona) || {}).d || [])], canalTipo: [...((zonaCan.get(o.zona) || {}).t || [])], vendedor: zonaVend.get(o.zona) || 'Sin asignar', marca: o.marca, categoria: o.categoria || '', producto: o.producto, calidad: String(o.calidad || '').trim(), origenP: origP(o.origenP), unidades: +o.cantidad || 0, precio: +o.precioObjetivo || 0, precioLista: +o.precioLista || 0 }))
     .filter(o => o.periodo && o.zona && o.marca && o.producto);
   const ventas = [];
   const calSku = new Map((raw.productos || []).filter(x => x.sku && x.calidad).map(x => [String(x.sku), String(x.calidad).trim()]));
   (raw.ventas || []).forEach((v, i) => {
     const c = cliMap.get(v.cliente);
     if (!c) { errores.push(`Venta ${i + 1}: el cliente "${v.cliente}" no está en CLIENTE`); return; }
-    const o = { id: String(v.id || 'x' + i), fecha: v.fecha, zona: c.zona, vendedor: c.vendedorNombre, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '', cliente: v.cliente, marca: v.marca, categoria: v.categoria || '', producto: v.producto, gp: v.gp || '', calidad: String(v.calidad || calSku.get(String(v.sku || '')) || '').trim(), familia: String(v.familia || '').trim(), origenP: String(v.origenP || '').trim(), sku: v.sku || '', unidades: +v.cantidad || 0, precio: +v.precio || 0 };
+    const o = { id: String(v.id || 'x' + i), fecha: v.fecha, zona: c.zona, vendedor: c.vendedorNombre, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '', cliente: v.cliente, marca: v.marca, categoria: v.categoria || '', producto: v.producto, gp: v.gp || '', calidad: String(v.calidad || calSku.get(String(v.sku || '')) || '').trim(), familia: String(v.familia || '').trim(), origenP: origP(v.origenP), sku: v.sku || '', unidades: +v.cantidad || 0, precio: +v.precio || 0 };
     if (v.importe != null && isFinite(+v.importe)) o.importe = +v.importe;
     if (v.flete && isFinite(+v.flete)) o.flete = +v.flete;
     if (v.origen) o.origen = v.origen;
@@ -6069,7 +6071,7 @@ function expandirV2(raw) {
   // Back order (v0.37): pedidos pendientes de facturar, solo cantidad. Se ubican en el mes de la extracción.
   const bo = raw.backOrder && Array.isArray(raw.backOrder.items) ? {
     fecha: raw.backOrder.fecha || meta.generado || '',
-    items: raw.backOrder.items.map(b => { const c = cliMap.get(b.cliente); return c ? { cliente: b.cliente, zona: c.zona, vendedor: c.vendedorNombre, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '', marca: b.marca, categoria: b.categoria || '', producto: b.producto, calidad: String(b.calidad || '').trim(), familia: String(b.familia || '').trim(), origenP: String(b.origenP || '').trim(), unidades: +b.cantidad || 0 } : null; }).filter(b => b && b.unidades > 0),
+    items: raw.backOrder.items.map(b => { const c = cliMap.get(b.cliente); return c ? { cliente: b.cliente, zona: c.zona, vendedor: c.vendedorNombre, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '', marca: b.marca, categoria: b.categoria || '', producto: b.producto, calidad: String(b.calidad || '').trim(), familia: String(b.familia || '').trim(), origenP: origP(b.origenP), unidades: +b.cantidad || 0 } : null; }).filter(b => b && b.unidades > 0),
   } : null;
   return {
     data: { meta, usuarios, objetivos, ventas, ...(bo ? { backOrder: bo } : {}), maestros: { baseGeneral: raw.baseGeneral || [], productos: raw.productos || [], clientes, baseCliente: raw.baseCliente || [], ...geoV2(raw) }, raw },
@@ -6633,7 +6635,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.57';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.58';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6697,7 +6699,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.57', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.58', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
