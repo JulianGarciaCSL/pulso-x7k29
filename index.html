@@ -1849,6 +1849,28 @@ button.kpi:active{transform:scale(.98)}
 .c-bo-line{stroke:var(--bo);stroke-width:3;stroke-dasharray:3 3;stroke-linecap:round}
 .c-bo-dot{fill:var(--bo);stroke:#fff;stroke-width:1.5}
 .ro-bo{font-size:calc(12px * var(--fz,1));font-weight:700;color:var(--bo)}
+/* v0.57 · desglose compacto y tutorial por capítulos */
+.g-tot.bo{fill:#9FD2F0}
+.gauge.con-pie{margin-bottom:calc(40px * var(--fzg,1))}
+.hero-desg{gap:0}
+.hero-desg .hd-row,.hero-desg .hd-row.nv1,.hero-desg .hd-row.nv2,.hero-desg .hd-row.nv3{padding:2px 0;min-height:calc(24px * var(--oz,1))}
+.hero-desg .hd-n,.hero-desg .hd-v{line-height:1.2}
+.hero-desg .hd-row .hd-n{font-size:calc(12.5px * var(--fz,1))}
+.hero-desg .hd-row.nv1 .hd-n{padding-left:12px;font-size:calc(12px * var(--fz,1))}
+.hero-desg .hd-row.nv2 .hd-n{padding-left:24px;font-size:calc(11.5px * var(--fz,1))}
+.hero-desg .hd-row.nv3{grid-template-columns:31% 1fr 118px;gap:8px}
+.hero-desg .hd-row.nv3 .hd-n{padding-left:46px;font-weight:500;font-size:calc(11.5px * var(--fz,1));color:rgba(255,255,255,.66)}
+.hero-desg .hd-row.nv2 .hd-n.hoja,.hero-desg .hd-row.nv1 .hd-n.hoja{padding-left:38px}
+.hero-desg .hd-row .hd-v{font-size:calc(12.5px * var(--fz,1))}
+.hero-desg .hd-row .hd-b,.hero-desg .hd-row.nv1 .hd-b{height:calc(8px * var(--oz,1))}.hero-desg .hd-row.nv2 .hd-b{height:calc(6px * var(--oz,1))}.hero-desg .hd-row.nv3 .hd-b{height:calc(5px * var(--oz,1))}
+.hero-desg .hd-row.nv3 .hd-f{background:rgba(255,255,255,.4)}
+.hero-desg .hd-row:has(.hd-so) .hd-b{height:calc(11px * var(--oz,1))}
+.hero-desg.lv4 .hd-row,.hero-desg.lv4 .hd-esc{grid-template-columns:38% 1fr 112px}
+.tour-caps{display:flex;gap:4px;flex:1}.tour-caps .br{flex:1 1 0}
+.tour-t .tour-cap{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#7A5200;margin:0 0 3px;line-height:1.3}
+.wa-muestra{margin-top:12px;background:var(--surface);border-radius:var(--r-lg);padding:12px;box-shadow:var(--shadow)}
+.wa-muestra img{display:block;height:230px;max-width:100%;object-fit:contain;object-position:top;margin:0 auto;border-radius:8px;border:1px solid var(--line)}
+
 /* v0.56 · botón BO en el arco y total sobre el 100% */
 .hero-bo{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;background:var(--hero-chip);color:var(--hero-ink);border-radius:999px;padding:0 8px 0 13px;height:calc(34px * var(--oz,1));font:inherit;font-size:calc(13px * var(--fzg,1));font-weight:800;white-space:nowrap;transition:background .2s,color .2s}
 .hero-bo::before{content:"";position:absolute;inset:-6px}
@@ -2067,7 +2089,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.56 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.57 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -2434,13 +2456,13 @@ function clientesMapa() {
     const r = filas.get(v.cliente);
     if (!r || !ventaOK(v)) continue;
     if (!r.ult || v.fecha > r.ult) r.ult = v.fecha;
-    if (!match(v, { marca: fV.marca, categoria: fV.categoria, producto: fV.producto, calidad: fV.calidad, familia: fV.familia })) continue;
+    if (!match(v, { marca: fV.marca, categoria: fV.categoria, producto: fV.producto, calidad: fV.calidad, familia: fV.familia, origenP: fV.origenP })) continue;
     const x = m === 'unid' ? v.unidades : fv(v);
     if (x > 0) r.pers.add(v._p);
     if (enSel(v._p)) { r.val += x; r.marcas.set(v.marca, (r.marcas.get(v.marca) || 0) + x); }
     else if (enHist(v)) { r.hist += x; if (enRef(v)) r.prev += x * fx; }
   }
-  for (const b of boItems(SEL, { marca: fV.marca, categoria: fV.categoria, producto: fV.producto, calidad: fV.calidad, familia: fV.familia })) { const r = filas.get(b.cliente); if (r) r.bo += b.unidades; }   // v0.52
+  for (const b of boItems(SEL, { marca: fV.marca, categoria: fV.categoria, producto: fV.producto, calidad: fV.calidad, familia: fV.familia, origenP: fV.origenP })) { const r = filas.get(b.cliente); if (r) r.bo += b.unidades; }   // v0.52
   g.cds.forEach(p => { const r = filas.get(p.cliente); if (r) r.cds.push(p); });
   g.suc.forEach(p => { const r = filas.get(p.cliente); if (r) r.suc.push(p); });
   const ref = mesRefSin();
@@ -2936,6 +2958,10 @@ async function enviarWhatsApp(bt) {
   const movil = enMovil();
   bt.disabled = true; rot('Armando la imagen…');
   try {
+    if (TOUR.activo()) {                                  // en el tutorial no se abre WhatsApp: se muestra la imagen que se enviaría
+      const cv = await fichaEnLienzo(); let m = $('#waMuestra'); if (!m) { m = document.createElement('div'); m.id = 'waMuestra'; m.className = 'wa-muestra'; bt.closest('.btns').after(m); }
+      m.innerHTML = '<img alt="Imagen de la ficha del cliente">'; m.firstChild.src = cv.toDataURL('image/jpeg', 0.9); bt.disabled = false; rot('WhatsApp'); return;
+    }
     const lienzo = WA_LISTO ? null : await fichaEnLienzo(), blob = WA_LISTO || await aBlob(lienzo, 'image/jpeg'); WA_LISTO = null;
     if (nativa) {
       const P = Cap.Plugins && Cap.Plugins.PulsoWhatsApp;
@@ -3732,6 +3758,7 @@ function etiquetaFiltro(f) {
   if (f.marca) partes.push(t('marca', f.marca));
   if (f.categoria) partes.push(t('categoria', f.categoria));
   if (f.producto) partes.push(t('producto', f.producto));
+  if (f.origenP) partes.push(t('origenP', f.origenP));
   return partes.length ? partes.join(' · ') : 'Empresa';
 }
 /** Grupo de referencia: la selección sin su filtro más específico. */
@@ -3748,6 +3775,7 @@ function filtroPadre(f) {
   }
   if (r.marca) { delete r.marca; return [r, 'marca']; }
   if (r.categoria) { delete r.categoria; return [r, 'categoria']; }
+  if (r.origenP) { delete r.origenP; return [r, 'origenP']; }
   return [r, null];
 }
 const ventaEnFiltro = (v, f) => { for (const k in f) if (!enF(v[k], f[k])) return false; return true; };
@@ -4768,7 +4796,7 @@ const S = {
   metric: 'fact',
   fz: 80,             // v0.43 · tamaño de letra: 80 (actual) | 100 | 120
   pf: 'neto',         // v0.40 · facturación y precio: 'neto' | 'flete' (c/flete)
-  f: { zona: null, vendedor: null, cliente: null, marca: null, categoria: null, producto: null, calidad: null, familia: null, canalDist: null, canalTipo: null },
+  f: { zona: null, vendedor: null, cliente: null, marca: null, categoria: null, producto: null, calidad: null, familia: null, origenP: null, canalDist: null, canalTipo: null },
   dimA: 'marca',
   orden: 'venta',
   selDia: null,
@@ -4817,13 +4845,14 @@ function opciones(k) {
   return [...set].sort((a, b) => a.localeCompare(b, 'es'));
 }
 
-const DIMS = { zona: 'Zona', vendedor: 'Vendedor', cliente: 'Cliente', marca: 'Marca', categoria: 'Categoría', producto: 'Producto', calidad: 'Calidad', familia: 'Familia', canalDist: 'Canal distribución', canalTipo: 'Canal cliente' };
+const DIMS = { zona: 'Zona', vendedor: 'Vendedor', cliente: 'Cliente', marca: 'Marca', categoria: 'Categoría', producto: 'Producto', calidad: 'Calidad', familia: 'Familia', origenP: 'Origen', canalDist: 'Canal distribución', canalTipo: 'Canal cliente' };
 const DIMS_A = { marca: 'Marca', categoria: 'Categoría', sku: 'Producto', cliente: 'Cliente', zona: 'Zona', vendedor: 'Vendedor' };
-const DIM_PLURAL = { marca: 'marcas', categoria: 'categorías', sku: 'productos', cliente: 'clientes', zona: 'zonas', vendedor: 'vendedores', calidad: 'calidades', familia: 'familias', canalDist: 'canales', canalTipo: 'canales' };
+const DIM_PLURAL = { marca: 'marcas', categoria: 'categorías', sku: 'productos', cliente: 'clientes', zona: 'zonas', vendedor: 'vendedores', calidad: 'calidades', familia: 'familias', origenP: 'orígenes', canalDist: 'canales', canalTipo: 'canales' };
 const skuDe = r => r.marca + ' · ' + r.producto;
 const valDim = (r, dim) => dim === 'sku' ? skuDe(r) : r[dim];
 
 const kLinea = r => [r.marca, r.categoria || '', r.producto, r.gp || '', r.calidad || ''].join('|');
+const kLineaO = r => kLinea(r) + '|' + (r.origenP || '');   // v0.57
 const kProd = r => [r.marca, r.categoria || '', r.producto].join('|');
 const kProdC = r => kProd(r) + '|' + (r.calidad || '');
 function buildIndex() {
@@ -4833,16 +4862,18 @@ function buildIndex() {
   const precioObj = new Map();     // periodo|cliente|marca|producto (v1) y periodo|zona|marca|categoria|producto (v2)
   const precioProd = new Map();
   const listaObj = new Map();      // periodo|zona|producto(|calidad) → precio de lista del objetivo    // periodo|marca|categoria|producto → promedio ponderado
-  const valores = { zona: new Set(), vendedor: new Set(), cliente: new Set(), marca: new Set(), categoria: new Set(), producto: new Set(), calidad: new Set(), familia: new Set(), canalDist: new Set(), canalTipo: new Set() };
+  const valores = { zona: new Set(), vendedor: new Set(), cliente: new Set(), marca: new Set(), categoria: new Set(), producto: new Set(), calidad: new Set(), familia: new Set(), origenP: new Set(), canalDist: new Set(), canalTipo: new Set() };
   const clienteInfo = new Map();
-  const lineas = new Map();        // marca|categoria|producto|gp → datos de BASE GENERAL
+  const lineas = new Map();        // marca|categoria|producto|gp|calidad|origen → datos de BASE GENERAL
+  const lineasK = new Map();       // ídem sin origen (respaldo cuando la venta no lo trae o no está en BASE GENERAL)
   const M = d.maestros || {};
-  (M.baseGeneral || []).forEach(l => lineas.set(kLinea(l), l));
+  (M.baseGeneral || []).forEach(l => { lineas.set(kLineaO(l), l); if (!lineasK.has(kLinea(l))) lineasK.set(kLinea(l), l); });
   (M.clientes || []).forEach(c => clienteInfo.set(c.cliente, { zona: c.zona, vendedor: c.vendedorNombre || c.vendedor, vendCod: c.vendedor, descCliente: c.descCliente, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '' }));
 
   d.objetivos.forEach(o => {
     periodos.add(o.periodo);
     if (o.cliente) precioObj.set([o.periodo, o.cliente, o.marca, o.producto].join('|'), o.precio);
+    if (o.origenP) { const kz = [o.periodo, o.zona, kProdC(o)].join('|') + '#' + o.origenP; precioObj.set(kz, o.precio); if (o.precioLista) listaObj.set(kz, o.precioLista); }   // v0.57
     precioObj.set([o.periodo, o.zona, kProdC(o)].join('|'), o.precio);
     if (o.precioLista) { listaObj.set([o.periodo, o.zona, kProdC(o)].join('|'), o.precioLista); if (!listaObj.has([o.periodo, o.zona, kProd(o)].join('|'))) listaObj.set([o.periodo, o.zona, kProd(o)].join('|'), o.precioLista); }
     if (!o.calidad || !precioObj.has([o.periodo, o.zona, kProd(o)].join('|'))) precioObj.set([o.periodo, o.zona, kProd(o)].join('|'), o.precio);
@@ -4856,22 +4887,24 @@ function buildIndex() {
   [...d.objetivos, ...d.ventas].forEach(r => {
     for (const k in valores) if (r[k] && typeof r[k] === 'string') valores[k].add(r[k]);
     if (r.cliente && !clienteInfo.has(r.cliente)) clienteInfo.set(r.cliente, { zona: r.zona, vendedor: r.vendedor });
-    if (r.gp && !lineas.has(kLinea(r))) lineas.set(kLinea(r), { marca: r.marca, categoria: r.categoria || '', producto: r.producto, gp: r.gp, calidad: r.calidad || '' });
-    else if (!r.gp && ![...lineas.values()].some(l => l.marca === r.marca && l.producto === r.producto && (l.calidad || '') === (r.calidad || ''))) lineas.set(kLinea(r), { marca: r.marca, categoria: r.categoria || '', producto: r.producto, gp: '', calidad: r.calidad || '' });
+    if (r.gp && !lineasK.has(kLinea(r))) lineas.set(kLineaO(r), { marca: r.marca, categoria: r.categoria || '', producto: r.producto, gp: r.gp, calidad: r.calidad || '' });
+    else if (!r.gp && ![...lineas.values()].some(l => l.marca === r.marca && l.producto === r.producto && (l.calidad || '') === (r.calidad || ''))) lineas.set(kLineaO(r), { marca: r.marca, categoria: r.categoria || '', producto: r.producto, gp: '', calidad: r.calidad || '' });
   });
   d.ventas.forEach(v => {
     v._p = v.fecha.slice(0, 7);
     periodos.add(v._p);
     if (v.fecha > maxFecha) maxFecha = v.fecha;
     let po = precioObj.get([v._p, v.cliente, v.marca, v.producto].join('|'));
+    const kz = [v._p, v.zona, kProdC(v)].join('|') + '#' + v.origenP;
+    if (po == null && v.origenP) po = precioObj.get(kz);
     if (po == null && v.calidad) po = precioObj.get([v._p, v.zona, kProdC(v)].join('|'));
     if (po == null) po = precioObj.get([v._p, v.zona, kProd(v)].join('|'));
     if (po == null) { const a = (v.calidad && precioProd.get(v._p + '|' + kProdC(v))) || precioProd.get(v._p + '|' + kProd(v)); po = a && a.u ? a.f / a.u : v.precio; }
     v._po = po;
-    const l = lineas.get(kLinea(v));
+    const l = lineas.get(kLineaO(v)) || lineasK.get(kLinea(v));
     v._costo = l && l.costo != null ? l.costo : null;
     v._min = l && l.precioMin ? l.precioMin : null;
-    v._lista = listaObj.get([v._p, v.zona, kProdC(v)].join('|')) || listaObj.get([v._p, v.zona, kProd(v)].join('|')) || (l && l.precioLista) || null;
+    v._lista = (v.origenP && listaObj.get(kz)) || listaObj.get([v._p, v.zona, kProdC(v)].join('|')) || listaObj.get([v._p, v.zona, kProd(v)].join('|')) || (l && l.precioLista) || null;
   });
   const corte = (d.meta.actualizado && d.meta.actualizado > maxFecha) ? d.meta.actualizado : (maxFecha || d.meta.actualizado || hoyISO());
   const sortEs = (a, b) => a.localeCompare(b, 'es');
@@ -5061,7 +5094,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.56</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.57</p></div>`;
 }
 
 /* ============================================================================
@@ -5118,7 +5151,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.56</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.57</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5189,7 +5222,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.56</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.57</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5230,7 +5263,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.56${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.57${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5485,8 +5518,9 @@ function renderInicio() {
 }
 
 /** Arco de cumplimiento. v0.56: hasta el 100% el arco completo es el objetivo; si lo vendido (o vendido + BO) lo supera,
-    pasa a ser ese total y una línea blanca marca dónde quedó el 100%, con el total al lado. rot = [título, valor, esBO]. */
-function gaugeSVG(t, tBO, rot) {
+    pasa a ser ese total y una línea blanca marca dónde quedó el 100%, con el objetivo al lado. Al final del tramo pintado va el
+    total (v0.57): siempre con BO encendido; sin BO, solo si se superó el 100%. rObj y rFin = [título, valor, esBO]. */
+function gaugeSVG(t, tBO, rObj, rFin) {
   const W = 260, cx = 130, cy = 132, r = 108, sw = 18, tope = Math.max(1, t || 0, tBO || 0), pasa = tope > 1.0005;
   const pt = u => { const ang = Math.PI * (1 - u); return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)]; };
   const arc = (u0, u1) => { const [x0, y0] = pt(u0), [x1, y1] = pt(u1); return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)}`; };
@@ -5495,20 +5529,28 @@ function gaugeSVG(t, tBO, rot) {
   s += `<path d="${arc(0, 1)}" stroke="var(--hero-track)" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
   if (tb != null && tb > tt + 0.003) s += `<path class="g-bo" d="${arc(Math.max(0.001, tt - 0.01), tb)}" stroke="var(--bo)" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
   if (tt > 0.003) s += `<path class="g-fill" pathLength="100" d="${arc(0, tt)}" stroke="var(--hero-fill)" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+  // Rótulo afuera del arco, a la altura del punto u; si no entra contra el borde de la tarjeta o pisa a otro, sube.
+  const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fzg')) || 1, an0 = Math.min(480, innerWidth || 390) - 32, lim = cx + (an0 / 2 - 10) * W / Math.min(280, an0 - 36);
+  const borde = y => Math.sqrt(Math.max(0, (r + 17) ** 2 - Math.max(0, cy - y) ** 2)), puestos = [];
+  const rotulo = (u, [tit, val, bo], linea) => {
+    const g = Math.PI * (1 - u), co = Math.cos(g), der = co >= 0, yl = cy - (r + 15) * Math.sin(g), an = Math.max(val.length * 7.6, tit.length * 5.6) * z, al = 26 * z, techo = al - 2;
+    let y = Math.max(techo, Math.min(cy + (linea ? -4 : 6), yl + (linea ? -3 : 10))), x = 0;
+    const p = puestos.find(o => o.der === der); if (p && y > p.y - p.al - 3 && y - al < p.y + 3) y = Math.max(techo, p.y - p.al - 4);
+    for (; ; y -= 2) { x = Math.max(borde(y), linea && yl > y - al - 2 && yl < y + 4 ? (r + 19) * Math.abs(co) : 0) + 4; if (cx + x + an <= lim || y - 2 < techo) break; }
+    puestos.push({ der, y, al });
+    const X = (der ? cx + x : cx - x).toFixed(1), a = der ? 'start' : 'end', cl = bo ? ' bo' : '';
+    return `<text class="g-tot-l${cl}" x="${X}" y="${(y - al + 10 * z).toFixed(1)}" text-anchor="${a}">${esc(tit)}</text><text class="g-tot${cl}" x="${X}" y="${y.toFixed(1)}" text-anchor="${a}">${esc(val)}</text>`;
+  };
+  const uf = Math.max(tt, tb || 0);
+  if (rFin && (pasa || rFin[2])) {
+    // Final del arco (abajo a la derecha): el total va justo debajo de la punta; si termina antes, al costado del tramo
+    if (uf > 0.93) s += rFin.slice(0, 2).map((x, i) => `<text class="${i ? 'g-tot' : 'g-tot-l'}${rFin[2] ? ' bo' : ''}" x="${Math.min(cx + r, lim - 24 * z).toFixed(1)}" y="${(cy + 12 + (i ? 13 : 0) * z + 10 * z).toFixed(1)}" text-anchor="middle">${esc(x)}</text>`).join('');
+    else s += rotulo(uf, rFin, false);
+  }
   if (pasa) {
     const ang = Math.PI * (1 - 1 / tope), co = Math.cos(ang), se = Math.sin(ang), p = k => `${(cx + k * co).toFixed(1)},${(cy - k * se).toFixed(1)}`;
     s += `<path d="M${p(r - 15)}L${p(r + 15)}" stroke="#2F3338" stroke-width="7" stroke-linecap="round"/><path class="g-cien" d="M${p(r - 15)}L${p(r + 15)}" stroke="var(--hero-ink)" stroke-width="3" stroke-linecap="round"/>`;
-    if (rot) {
-      // El texto va afuera del arco, a la altura de la línea; si no entra contra el borde de la tarjeta, sube hasta que entre.
-      const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fzg')) || 1, an = Math.max(rot[1].length * 7.6, rot[0].length * 5.6) * z, al = 26 * z, der = co >= 0;
-      const an0 = Math.min(480, innerWidth || 390) - 32, lim = cx + (an0 / 2 - 10) * W / Math.min(280, an0 - 36);   // borde de la tarjeta, en unidades del dibujo
-      const borde = y => Math.sqrt(Math.max(0, (r + 17) ** 2 - Math.max(0, cy - y) ** 2));
-      const yl = cy - (r + 15) * se, techo = al - 2;
-      let y = Math.max(techo, Math.min(cy - 4, yl - 3)), x = 0;
-      for (; ; y -= 2) { x = Math.max(borde(y), yl > y - al - 2 && yl < y + 4 ? (r + 19) * Math.abs(co) : 0) + 4; if (cx + x + an <= lim || y - 2 < techo) break; }
-      const X = (der ? cx + x : cx - x).toFixed(1), a = der ? 'start' : 'end';
-      s += `<text class="g-tot-l${rot[2] ? ' bo' : ''}" x="${X}" y="${(y - al + 10 * z).toFixed(1)}" text-anchor="${a}">${esc(rot[0])}</text><text class="g-tot" x="${X}" y="${y.toFixed(1)}" text-anchor="${a}">${esc(rot[1])}</text>`;
-    }
+    if (rObj) s += rotulo(1 / tope, rObj, true);
   }
   return s + '</svg>';
 }
@@ -5535,8 +5577,8 @@ function heroHTML(a, cal, e) {
     sub = 'Cumplimiento de ' + (m === 'fact' ? 'facturación' : 'cantidad');
     t = r || 0;
     const pr = proyeccionSel(S.f, m, a, cal);
-    const tot = a.bU ? ['Con BO', e.real + a.bU, 1] : pr ? ['Proyecc.', pr.fin] : ['Vendido', e.real];
-    rot = [tot[0], fmtMetric(tot[1]).replace(/^(US)?\$\s?/, '').replace(/\s/g, ''), tot[2]];
+    const corto = x => fmtMetric(x).replace(/^(US)?\$\s?/, '').replace(/\s/g, '');
+    rot = e.obj ? [['Objetivo', corto(e.obj)], a.bU ? ['Con BO', corto(e.real + a.bU), 1] : pr ? ['Proyecc.', corto(pr.fin)] : ['Vendido', corto(e.real)]] : [];
     const rp = esRango() ? realPrevSel(S.f, m) : 0;
     stats = [['Vendido', fmtMetric(e.real)], ...(a.bU ? [['BO', fmtMetric(a.bU), 'bo-h']] : []), ['Objetivo', fmtMetric(e.obj)],
       esRango() ? ['Vs. ' + lblPrev(), rp ? fmtDelta(e.real / rp - 1) : '—'] : [cal.closed ? 'Días hábiles' : 'Proyección', cal.closed ? String(cal.total) : pr ? fmtMetric(pr.fin) : '—']];
@@ -5545,7 +5587,7 @@ function heroHTML(a, cal, e) {
   }
   return `<div class="hero">
     <div class="hero-top"><span class="hero-lbl">${esc(METRIC_NAME[m])} · ${esc(lblSel())}</span>${pillH}</div>
-    <div class="gauge">${gaugeSVG(t, a.bU && e.obj ? (e.real + a.bU) / e.obj : null, rot)}<div class="gauge-c"><div class="gauge-v">${big}</div><div class="gauge-s">${sub}</div>${a.bU && e.obj ? `<div class="gauge-bo"><i></i>con BO ${fmtPct((e.real + a.bU) / e.obj, 0)}</div>` : ''}</div></div>
+    <div class="gauge${e.obj && ((e.real + a.bU) / e.obj > 0.93 && a.bU || t > 1.0005) ? ' con-pie' : ''}">${gaugeSVG(t, a.bU && e.obj ? (e.real + a.bU) / e.obj : null, ...(rot || []))}<div class="gauge-c"><div class="gauge-v">${big}</div><div class="gauge-s">${sub}</div>${a.bU && e.obj ? `<div class="gauge-bo"><i></i>con BO ${fmtPct((e.real + a.bU) / e.obj, 0)}</div>` : ''}</div></div>
     <div class="hero-stats${a.bU ? ' con-bo' : ''}">${stats.map(([l, v, c]) => `<div${c ? ` class="${c}"` : ''}><span>${l}</span><b>${v}</b></div>`).join('')}</div>
     ${foot ? `<div class="hero-foot">${foot}</div>` : ''}
     ${a.mN && m !== 'precio' ? `<div class="hero-foot" style="margin-top:6px"><span class="mk" style="background:#F2C27A"></span>Incluye simulación: +${m === 'fact' ? fmtMoney(a.mF) : fmtUc(a.mU)} (${a.mN} registro${a.mN > 1 ? 's' : ''} manual${a.mN > 1 ? 'es' : ''})</div>` : ''}
@@ -5556,7 +5598,8 @@ function heroHTML(a, cal, e) {
    Botón ▼ abajo a la derecha: estira la tarjeta y muestra barras del % logrado (Facturación / Cantidad)
    o del desvío vs. precio objetivo (Precio) por categoría; tocar una categoría abre sus calidades.
    Arranca siempre cerrado (no se recuerda). */
-let HERO_ABIERTO = false, HERO_CAT = null, HERO_CAN = null;
+let HERO_ABIERTO = false;
+const HERO_AB = new Set();                               // v0.57: ramas abiertas del desglose (pueden ser varias)
 /* v0.41 · Si hay más de un Canal distribución encendido, la apertura empieza por canal (NA / IN / EX) ▶ Categoría ▶ Calidad.
    Los objetivos se cargan por zona: NA lleva el objetivo de sus zonas; IN y EX muestran solo lo vendido. */
 function heroDesglose(cal) {
@@ -5568,7 +5611,7 @@ function heroDesglose(cal) {
   const btn = `<button class="hero-exp" data-act="heroExp" aria-expanded="${HERO_ABIERTO}" aria-label="${HERO_ABIERTO ? 'Minimizar' : porCanal ? 'Ver por canal' : 'Ver por categoría'}">${HERO_ABIERTO ? '▲' : '▼'}</button>`;
   if (!HERO_ABIERTO) return `<div class="hero-exp-row">${btn}</div>`;
   const sinObj = a => ({ ...a, oF: 0, oU: 0 });
-  const barra = (a, nombre, nivel, tog) => {
+  const barra = (a, nombre, nivel, tog, hoja) => {
     const e = evalua(a, cal, m), r = e.ratio;
     let fill, val;
     if (m === 'precio') {
@@ -5586,30 +5629,28 @@ function heroDesglose(cal) {
     const vo = e.real != null && e.obj && m !== 'precio' ? `<small class="hd-vo">${esc(axisFmt(e.real, m))}/${esc(axisFmt(e.obj, m).replace(/^(US)?\$/, ''))}</small>` : '';
     const at = tog ? ` data-act="${tog.act}" data-hk="${esc(tog.k)}" aria-expanded="${tog.abierto}"` : '';
     return `<button class="hd-row nv${nivel}"${at}>
-      <span class="hd-n">${tog ? `<span class="hd-t">${tog.abierto ? '▾' : '▸'}</span>` : ''}${esc(nombre)}</span><span class="hd-b">${fill}</span><span class="hd-v"><b>${val}</b>${vo}</span></button>`;
+      <span class="hd-n${hoja ? ' hoja' : ''}">${tog ? `<span class="hd-t">${tog.abierto ? '▾' : '▸'}</span>` : ''}${esc(nombre)}</span><span class="hd-b">${fill}</span><span class="hd-v"><b>${val}</b>${vo}</span></button>`;
   };
   const orden = (x, y) => valorDe(y[1], m === 'precio' ? 'fact' : m) - valorDe(x[1], m === 'precio' ? 'fact' : m);
-  const catsHTML = (f, nivel, pre, quitarObj) => [...aggPorDim(SEL, 'categoria', f).entries()].filter(([k]) => k).sort(orden).map(([k, a]) => {
-    const key = pre + k, ab = HERO_CAT === key;
-    let h = barra(quitarObj ? sinObj(a) : a, nomCat(k), nivel, conCal ? { act: 'heroCat', k: key, abierto: ab } : null);
-    if (conCal && ab) h += [...aggPorDim(SEL, 'calidad', { ...f, categoria: k }).entries()].sort((x, y) => String(x[0]).localeCompare(String(y[0]))).map(([q, aq]) => barra(quitarObj ? sinObj(aq) : aq, q || 'Sin calidad', nivel + 1, null)).join('');
-    return h;
-  }).join('');
-  let filas, titulo;
-  if (porCanal) {
-    titulo = m === 'precio' ? 'Desvío vs. precio objetivo por canal' : '% logrado por canal';
-    filas = cans.map(c => [c, agg(SEL, { ...S.f, canalDist: c })]).sort(orden).map(([c, a]) => {
-      const ab = HERO_CAN === c, nac = c === 'NA';
-      let h = barra(nac ? a : sinObj(a), c, 0, { act: 'heroCan', k: c, abierto: ab });
-      if (ab) h += catsHTML({ ...S.f, canalDist: c }, 1, c + '»', !nac);
-      return h;
+  // v0.57 · Canal ▶ Origen ▶ Categoría ▶ (Calidad si es Nacional o no hay origen; Producto si es de otro origen)
+  const conOr = (IDX.valores.origenP || []).length > 0, NOM = { categoria: nomCat, origenP: k => k || 'Sin origen', calidad: k => k || 'Sin calidad', producto: k => k };
+  const rama = (dim, f, nivel, pre, quitar) => [...aggPorDim(SEL, dim, f).entries()].filter(([k, a]) => (k || dim === 'origenP' || dim === 'calidad') && (a.rU || a.rF || a.oU || a.bU))
+    .sort(dim === 'calidad' ? (x, y) => String(x[0]).localeCompare(String(y[0])) : orden).map(([k, a]) => {
+      const f2 = { ...f, [dim]: k }, id = pre + '»' + dim + ':' + k, or = f2.origenP;
+      const sig = dim === 'origenP' ? 'categoria' : dim !== 'categoria' ? null : conOr && typeof or === 'string' && or && sinAcento(or) !== 'nacional' ? 'producto' : conCal ? 'calidad' : null;
+      const ab = !!sig && HERO_AB.has(id);
+      return barra(quitar ? sinObj(a) : a, NOM[dim](k), nivel, sig ? { act: 'heroRama', k: id, abierto: ab } : null, !sig) + (ab ? rama(sig, f2, nivel + 1, id, quitar) : '');
     }).join('');
-  } else {
-    titulo = m === 'precio' ? 'Desvío vs. precio objetivo por categoría' : '% logrado por categoría';
-    filas = catsHTML(S.f, 0, '', false);
-  }
-  const ayuda = porCanal ? ' · tocá un canal para ver sus categorías' : conCal ? ' · tocá una para ver sus calidades' : '';
-  return `<div class="hero-desg${m === 'precio' ? ' hd-precio' : ''}"><div class="hd-head"><span>${titulo}${ayuda}</span></div>${filas}
+  const prim = conOr ? 'origenP' : 'categoria';
+  let filas;
+  if (porCanal) filas = cans.map(c => [c, agg(SEL, { ...S.f, canalDist: c })]).sort(orden).map(([c, a]) => {
+    const id = 'can:' + c, ab = HERO_AB.has(id), nac = c === 'NA';
+    return barra(nac ? a : sinObj(a), c, 0, { act: 'heroRama', k: id, abierto: ab }) + (ab ? rama(prim, { ...S.f, canalDist: c }, 1, id, !nac) : '');
+  }).join('');
+  else filas = rama(prim, S.f, 0, '', false);
+  const titulo = (m === 'precio' ? 'Desvío vs. precio objetivo por ' : '% logrado por ') + (porCanal ? 'canal' : conOr ? 'origen' : 'categoría');
+  const ayuda = porCanal || conOr || conCal ? ' · tocá para abrir, varios a la vez' : '';
+  return `<div class="hero-desg${m === 'precio' ? ' hd-precio' : ''}${porCanal && conOr ? ' lv4' : ''}"><div class="hd-head"><span>${titulo}${ayuda}</span></div>${filas}
     ${m === 'precio' ? '<div class="hd-esc"><span></span><span class="hd-esc-m"><i>−10%</i><i>obj.</i><i>+10%</i></span><span></span></div>' : ''}</div><div class="hero-exp-row">${btn}</div>`;
 }
 
@@ -5695,7 +5736,7 @@ function togCanal(c) {
   const nuevo = act.includes(c) ? act.filter(x => x !== c) : act.concat(c);
   if (!nuevo.length) { toast('Dejá al menos un canal encendido'); return; }
   S.f.canalDist = nuevo.length === todos.length ? null : nuevo.length === 1 ? nuevo[0] : nuevo;
-  S.selDia = null; HERO_CAN = null;
+  S.selDia = null;
   const y = window.scrollY; render(); window.scrollTo({ top: y });
 }
 /** v0.43 · Tamaño de letra de toda la app (se guarda en el equipo). */
@@ -5708,7 +5749,7 @@ function sheetAjustes() {
   if (puede) filas.push(`<div class="menu-i aj-i"><span class="mi">${ico('money')}</span><span class="grow"><b>Moneda</b><span class="sub">TC ${NF0.format(tcUsd())} · solo aprobador</span></span><span class="aj-seg"><button data-act="moneda" data-mon="ARS" aria-pressed="${!enUSD()}">AR</button><button data-act="moneda" data-mon="USD" aria-pressed="${enUSD()}">US</button></span></div>`);
   filas.push(`<div class="menu-i aj-i"><span class="mi" style="font-weight:800;font-size:15px">Aa</span><span class="grow"><b>Tamaño de letra</b><span class="sub">En este equipo</span></span><span class="aj-seg">${[80, 100, 120].map(z => `<button data-fz="${z}" aria-pressed="${(S.fz || 80) === z}">${z}%</button>`).join('')}</span></div>`);
   if (!esVend()) filas.push(`<button class="menu-i aj-i" data-act="irDatos"><span class="mi">${ico('file')}</span><span class="grow"><b>Datos</b><span class="sub">Archivo, clave de acceso, registros manuales y ayuda</span></span>${ico('chevR', 'sm chev')}</button>`);
-  filas.push(`<button class="menu-i aj-i" data-act="tutorial"><span class="mi">${ico('ayuda')}</span><span class="grow"><b>Ver tutorial</b><span class="sub">Recorrido guiado por la app · 2 minutos</span></span>${ico('chevR', 'sm chev')}</button>`);
+  filas.push(`<button class="menu-i aj-i" data-act="tutorial"><span class="mi">${ico('ayuda')}</span><span class="grow"><b>Ver tutorial</b><span class="sub">Recorrido guiado por la app · 4 minutos</span></span>${ico('chevR', 'sm chev')}</button>`);
   filas.push(`<button class="menu-i aj-i" data-act="cargar"><span class="mi">${ico('refresh')}</span><span class="grow"><b>Actualizar datos</b><span class="sub">${esc(lineaInfo())}</span></span>${ico('chevR', 'sm chev')}</button>`);
   openSheet('Opciones', '', `<div class="menu aj">${filas.join('')}</div>`);
 }
@@ -5947,7 +5988,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.56 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.57 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6011,14 +6052,14 @@ function expandirV2(raw) {
   const zonaVend = new Map(); clientes.forEach(c => { if (!zonaVend.has(c.zona)) zonaVend.set(c.zona, c.vendedorNombre); });
   // v0.38: canales del cliente. Los objetivos van por zona: llevan la lista de canales de los clientes de su zona.
   const zonaCan = new Map(); clientes.forEach(c => { let z = zonaCan.get(c.zona); if (!z) zonaCan.set(c.zona, z = { d: new Set(), t: new Set() }); if (c.canalDist) z.d.add(c.canalDist); if (c.canalTipo) z.t.add(c.canalTipo); });
-  const objetivos = (raw.objetivos || []).map(o => ({ periodo: o.periodo, zona: o.zona, canalDist: [...((zonaCan.get(o.zona) || {}).d || [])], canalTipo: [...((zonaCan.get(o.zona) || {}).t || [])], vendedor: zonaVend.get(o.zona) || 'Sin asignar', marca: o.marca, categoria: o.categoria || '', producto: o.producto, calidad: String(o.calidad || '').trim(), unidades: +o.cantidad || 0, precio: +o.precioObjetivo || 0, precioLista: +o.precioLista || 0 }))
+  const objetivos = (raw.objetivos || []).map(o => ({ periodo: o.periodo, zona: o.zona, canalDist: [...((zonaCan.get(o.zona) || {}).d || [])], canalTipo: [...((zonaCan.get(o.zona) || {}).t || [])], vendedor: zonaVend.get(o.zona) || 'Sin asignar', marca: o.marca, categoria: o.categoria || '', producto: o.producto, calidad: String(o.calidad || '').trim(), origenP: String(o.origenP || '').trim(), unidades: +o.cantidad || 0, precio: +o.precioObjetivo || 0, precioLista: +o.precioLista || 0 }))
     .filter(o => o.periodo && o.zona && o.marca && o.producto);
   const ventas = [];
   const calSku = new Map((raw.productos || []).filter(x => x.sku && x.calidad).map(x => [String(x.sku), String(x.calidad).trim()]));
   (raw.ventas || []).forEach((v, i) => {
     const c = cliMap.get(v.cliente);
     if (!c) { errores.push(`Venta ${i + 1}: el cliente "${v.cliente}" no está en CLIENTE`); return; }
-    const o = { id: String(v.id || 'x' + i), fecha: v.fecha, zona: c.zona, vendedor: c.vendedorNombre, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '', cliente: v.cliente, marca: v.marca, categoria: v.categoria || '', producto: v.producto, gp: v.gp || '', calidad: String(v.calidad || calSku.get(String(v.sku || '')) || '').trim(), familia: String(v.familia || '').trim(), sku: v.sku || '', unidades: +v.cantidad || 0, precio: +v.precio || 0 };
+    const o = { id: String(v.id || 'x' + i), fecha: v.fecha, zona: c.zona, vendedor: c.vendedorNombre, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '', cliente: v.cliente, marca: v.marca, categoria: v.categoria || '', producto: v.producto, gp: v.gp || '', calidad: String(v.calidad || calSku.get(String(v.sku || '')) || '').trim(), familia: String(v.familia || '').trim(), origenP: String(v.origenP || '').trim(), sku: v.sku || '', unidades: +v.cantidad || 0, precio: +v.precio || 0 };
     if (v.importe != null && isFinite(+v.importe)) o.importe = +v.importe;
     if (v.flete && isFinite(+v.flete)) o.flete = +v.flete;
     if (v.origen) o.origen = v.origen;
@@ -6028,7 +6069,7 @@ function expandirV2(raw) {
   // Back order (v0.37): pedidos pendientes de facturar, solo cantidad. Se ubican en el mes de la extracción.
   const bo = raw.backOrder && Array.isArray(raw.backOrder.items) ? {
     fecha: raw.backOrder.fecha || meta.generado || '',
-    items: raw.backOrder.items.map(b => { const c = cliMap.get(b.cliente); return c ? { cliente: b.cliente, zona: c.zona, vendedor: c.vendedorNombre, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '', marca: b.marca, categoria: b.categoria || '', producto: b.producto, calidad: String(b.calidad || '').trim(), familia: String(b.familia || '').trim(), unidades: +b.cantidad || 0 } : null; }).filter(b => b && b.unidades > 0),
+    items: raw.backOrder.items.map(b => { const c = cliMap.get(b.cliente); return c ? { cliente: b.cliente, zona: c.zona, vendedor: c.vendedorNombre, canalDist: c.canalDist || '', canalTipo: c.canalTipo || '', marca: b.marca, categoria: b.categoria || '', producto: b.producto, calidad: String(b.calidad || '').trim(), familia: String(b.familia || '').trim(), origenP: String(b.origenP || '').trim(), unidades: +b.cantidad || 0 } : null; }).filter(b => b && b.unidades > 0),
   } : null;
   return {
     data: { meta, usuarios, objetivos, ventas, ...(bo ? { backOrder: bo } : {}), maestros: { baseGeneral: raw.baseGeneral || [], productos: raw.productos || [], clientes, baseCliente: raw.baseCliente || [], ...geoV2(raw) }, raw },
@@ -6127,7 +6168,7 @@ function guardar() {
   idbDatos.set(KEY_DATA, txt).then(ok => { if (!ok) toast('No se pudo guardar en el dispositivo; los datos se mantienen mientras la app esté abierta.'); });
 }
 /** Venta interna → fila v2 (para exportar o guardar registros manuales). */
-const ventaV2 = v => { const o = { id: v.id, fecha: v.fecha, cliente: v.cliente, marca: v.marca, categoria: v.categoria || '', producto: v.producto, gp: v.gp || '', calidad: v.calidad || '', familia: v.familia || '', sku: v.sku || '', cantidad: v.unidades, precio: v.precio }; if (v.origen) o.origen = v.origen; if (v.importe != null) o.importe = v.importe; if (v.flete) o.flete = v.flete; return o; };
+const ventaV2 = v => { const o = { id: v.id, fecha: v.fecha, cliente: v.cliente, marca: v.marca, categoria: v.categoria || '', producto: v.producto, gp: v.gp || '', calidad: v.calidad || '', familia: v.familia || '', sku: v.sku || '', cantidad: v.unidades, precio: v.precio }; if (v.origenP) o.origenP = v.origenP; if (v.origen) o.origen = v.origen; if (v.importe != null) o.importe = v.importe; if (v.flete) o.flete = v.flete; return o; };
 function limpio(d, conOrigen) {
   if (d.raw) {
     const meta = { ...d.meta }; if (!conOrigen) { delete meta._origen; delete meta._cargado; }
@@ -6216,7 +6257,7 @@ function sheetFiltros() {
       <div class="fops-act"><button type="button" data-fsel="todos">Marcar todos</button><button type="button" data-fsel="ninguno">Quitar selección</button><span class="fna"></span></div></details>`;
   };
   openSheet('Filtros', 'Marcá uno o varios valores · se aplican a Inicio, Análisis, Equipo y Zonas', `<div class="f-acc"><button class="btn btn-p" id="fAplicar">Aplicar filtros</button><button class="btn btn-g" id="fLimpiar">Limpiar todo</button></div>
-    <div class="fsels">${['canalTipo', 'canalDist', 'zona', 'vendedor', 'cliente', 'marca', 'categoria', 'producto', 'calidad', 'familia'].filter(k => !['calidad', 'familia', 'canalDist', 'canalTipo'].includes(k) || opciones(k).length).map(campo).join('')}</div>`, sh => {
+    <div class="fsels">${['canalTipo', 'canalDist', 'origenP', 'zona', 'vendedor', 'cliente', 'marca', 'categoria', 'producto', 'calidad', 'familia'].filter(k => !['calidad', 'familia', 'origenP', 'canalDist', 'canalTipo'].includes(k) || opciones(k).length).map(campo).join('')}</div>`, sh => {
     const resumen = d => { const k = d.dataset.k, v = [...d.querySelectorAll('.fops input:checked')].map(x => x.value); d.querySelector('.fv').textContent = v.length ? txtF(k, v) : 'Todos'; };
     const actual = () => { const f = {}; sh.querySelectorAll('.fsel').forEach(d => { const v = [...d.querySelectorAll('.fops input:checked')].map(x => x.value); if (v.length) f[d.dataset.k] = v.length === 1 ? v[0] : v; }); if (esVend()) f.vendedor = SES.usuario; return f; };
     // Cascada: cada lista muestra solo los valores compatibles con lo marcado en las demás
@@ -6311,6 +6352,7 @@ function sheetNuevaVenta(editId) {
       const l = lineaSel(); if (!l) return null;
       const zona = (IDX.clienteInfo.get(vC.value) || {}).zona;
       let po = IDX.precioObj.get([p, vC.value, l.marca, l.producto].join('|'));
+      if (po == null && l.origenP) po = IDX.precioObj.get([p, zona, kProdC(l)].join('|') + '#' + l.origenP);
       if (po == null && l.calidad) po = IDX.precioObj.get([p, zona, kProdC(l)].join('|'));
       if (po == null) po = IDX.precioObj.get([p, zona, kProd(l)].join('|'));
       if (po == null) { const o = DATA.objetivos.filter(o => o.marca === l.marca && o.producto === l.producto && (o.categoria || '') === (l.categoria || '')).sort((a, b) => b.periodo.localeCompare(a.periodo))[0]; po = o ? o.precio : null; }
@@ -6322,11 +6364,11 @@ function sheetNuevaVenta(editId) {
       const prev = pref || vC.value;
       vC.innerHTML = opt(lista, lista.includes(prev) ? prev : lista[0]);
     };
-    const lineaSel = () => IDX.lineas.find(l => kLinea(l) === vP.value);
+    const lineaSel = () => IDX.lineas.find(l => kLineaO(l) === vP.value);
     const syncProd = (pref) => {
       const ls = IDX.lineas.filter(l => l.marca === vM.value);
       const prev = pref || vP.value;
-      vP.innerHTML = ls.map(l => `<option value="${esc(kLinea(l))}" ${kLinea(l) === prev ? 'selected' : ''}>${esc(l.producto)}${l.gp ? ' · ' + esc(l.gp) : ''}${l.calidad ? ' · ' + esc(l.calidad) : ''}${l.categoria ? ' (' + esc(l.categoria) + ')' : ''}</option>`).join('');
+      vP.innerHTML = ls.map(l => `<option value="${esc(kLineaO(l))}" ${kLineaO(l) === prev ? 'selected' : ''}>${esc(l.producto)}${l.gp ? ' · ' + esc(l.gp) : ''}${l.calidad ? ' · ' + esc(l.calidad) : ''}${l.origenP ? ' · ' + esc(l.origenP) : ''}${l.categoria ? ' (' + esc(l.categoria) + ')' : ''}</option>`).join('');
     };
     const syncPrecio = () => { const po = precioRef(); if (po != null) vPr.value = Math.round(po); refTxt(); calc(); };
     const refTxt = () => { const po = precioRef(); $('#vRef', sh).textContent = po != null ? 'Precio objetivo ' + fmtMoneyFull(po) : 'Sin precio objetivo'; };
@@ -6334,7 +6376,7 @@ function sheetNuevaVenta(editId) {
     vV.onchange = () => { syncCli(); syncPrecio(); };
     vC.onchange = syncPrecio; vM.onchange = () => { syncProd(); syncPrecio(); }; vP.onchange = syncPrecio; vF.onchange = syncPrecio;
     vU.oninput = calc; vPr.oninput = calc;
-    syncCli(ed && ed.cliente); syncProd(ed && kLinea(ed));
+    syncCli(ed && ed.cliente); syncProd(ed && kLineaO(ed));
     if (ed) { refTxt(); calc(); } else syncPrecio();
     if (ed) $('#vBorrar', sh).onclick = () => borrarManual(ed.id);
     $('#ventaForm', sh).onsubmit = ev => {
@@ -6346,7 +6388,7 @@ function sheetNuevaVenta(editId) {
       const info = IDX.clienteInfo.get(vC.value) || {};
       const l = lineaSel();
       if (!l) { $('#vErr', sh).textContent = 'Elegí el producto.'; return; }
-      const v = { id: ed ? ed.id : 'm-' + Date.now().toString(36), fecha: f, zona: info.zona || 'Sin zona', vendedor: esVend() ? SES.usuario : vV.value, cliente: vC.value, marca: l.marca, categoria: l.categoria || '', producto: l.producto, gp: l.gp || '', calidad: l.calidad || '', sku: '', unidades: Math.round(u), precio: pr, origen: 'manual' };
+      const v = { id: ed ? ed.id : 'm-' + Date.now().toString(36), fecha: f, zona: info.zona || 'Sin zona', vendedor: esVend() ? SES.usuario : vV.value, cliente: vC.value, marca: l.marca, categoria: l.categoria || '', producto: l.producto, origenP: l.origenP || '', gp: l.gp || '', calidad: l.calidad || '', sku: '', unidades: Math.round(u), precio: pr, origen: 'manual' };
       if (ed) DATA.ventas[DATA.ventas.indexOf(ed)] = v; else DATA.ventas.push(v);
       buildIndex();
       if (IDX.periodos.includes(f.slice(0, 7))) S.periodo = f.slice(0, 7);
@@ -6505,9 +6547,8 @@ document.addEventListener('click', ev => {
     case 'bo': S.bo = !S.bo; { const y = window.scrollY; render(); window.scrollTo({ top: y }); }
       toast(!S.bo ? 'Back order oculto' : S.metric === 'unid' ? `Back order sumado · extraído ${boFechaTxt()}` : 'Back order activo: se suma en Cantidad (m²)'); if ($('#sheet .aj')) sheetAjustes(); break;
     case 'moneda': { const nm = t.dataset.mon || (S.moneda === 'USD' ? 'ARS' : 'USD'); if (nm === S.moneda) break; S.moneda = nm; } { const y = window.scrollY; render(); window.scrollTo({ top: y }); } toast(S.moneda === 'USD' ? `Valores en dólares · TC ${NF0.format(tcUsd())}` : 'Valores en pesos'); if ($('#sheet .aj')) sheetAjustes(); break;
-    case 'heroExp': HERO_ABIERTO = !HERO_ABIERTO; if (!HERO_ABIERTO) { HERO_CAT = null; HERO_CAN = null; } renderInicio(); break;
-    case 'heroCat': HERO_CAT = HERO_CAT === t.dataset.hk ? null : t.dataset.hk; renderInicio(); break;
-    case 'heroCan': HERO_CAN = HERO_CAN === t.dataset.hk ? null : t.dataset.hk; HERO_CAT = null; renderInicio(); break;
+    case 'heroExp': HERO_ABIERTO = !HERO_ABIERTO; renderInicio(); break;
+    case 'heroRama': HERO_AB.has(t.dataset.hk) ? HERO_AB.delete(t.dataset.hk) : HERO_AB.add(t.dataset.hk); renderInicio(); break;
     case 'verApertura': S.verApertura = !S.verApertura; renderAnalisis(); break;
     case 'sigMetrica': { const ms = ['fact', 'unid', 'precio']; S.metric = ms[(ms.indexOf(S.metric) + 1) % 3]; const y = window.scrollY; render(); window.scrollTo({ top: y }); const m = $('#hdrMet'); m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); break; }
     case 'detalle': S.detalle = !S.detalle; renderAnalisis(); if (!$('#sheetWrap').hidden && detState) sheetDetalle(detState.dim, detState.key, detState.sub2); guardarUI(); break;
@@ -6592,7 +6633,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.56';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.57';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6656,7 +6697,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.56', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.57', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
@@ -6714,51 +6755,74 @@ const TOUR = (() => {
   const conMapa = () => { const g = geoDatos(); return !!(g.zonas.length || g.cds.length || g.suc.length); };
   const tab = t => () => $(`.tab[data-tab="${t}"]`);
   let A = null, agenda = 0;
+  const V = 2;                                            // versión del contenido: quien completó una anterior ve solo los pasos nuevos
+  const pendiente = () => { const e = est[id()] || {}; return !e.fin ? 'todo' : (e.v || 1) < V ? 'nuevos' : ''; };
+  const aUnidades = () => { if (S.metric !== 'unid' || S.periodo !== boPer() || esRango()) { S.metric = 'unid'; S.periodo = boPer(); S.rango = null; render(); } };
+  const ficha = () => { if (!$('#btnWa') && MAPA && MAPA.cli && MAPA.cli.length) fichaCliente(MAPA.cli[0].k); };
+  function enPrecio() { if (S.metric !== 'precio') { S.metric = 'precio'; render(); } }
+  function deVuelta() { if (S.metric === 'precio' || S.bo) { if (S.metric === 'precio') S.metric = 'fact'; S.bo = false; render(); } }
   const PASOS = [
-    { k: 'hola', tab: 'inicio', t: () => `¡Hola, ${esc(SES.usuario.split(' ')[0])}!`, x: 'Pulso te muestra cómo van tus ventas contra el objetivo. Este recorrido dura unos 2 minutos: en algunos pasos vas a tocar la app de verdad.', b: 'Empezar' },
-    { k: 'info', tab: 'inicio', arriba: 1, sel: () => $('#hdrSub'), t: '¿De cuándo son los datos?', x: 'Acá ves hasta qué fecha y hora llega la información. Se actualiza sola al abrir la app.' },
-    { k: 'mes', tab: 'inicio', arriba: 1, sel: () => $('.period-mid'), t: 'Elegí el período', x: 'Toda la app responde al mes que elijas acá.', a: 'Tocá el mes', ok: hoja,
+    { c: 'Inicio', k: 'hola', tab: 'inicio', t: () => `¡Hola, ${esc(SES.usuario.split(' ')[0])}!`, x: 'Pulso te muestra cómo van tus ventas contra el objetivo. Este recorrido dura unos 4 minutos: en algunos pasos vas a tocar la app de verdad.', b: 'Empezar' },
+    { c: 'Novedades', k: 'novedades', solo: 1, nuevo: 1, tab: 'inicio', t: 'Sumamos pasos al tutorial', x: () => `Son pocos: ${hayBO() ? 'back order, ' : ''}cómo leer los precios y el envío por WhatsApp.`, b: 'Empezar' },
+    { c: 'Inicio', k: 'info', tab: 'inicio', arriba: 1, sel: () => $('#hdrSub'), t: '¿De cuándo son los datos?', x: 'Acá ves hasta qué fecha y hora llega la información. Se actualiza sola al abrir la app.' },
+    { c: 'Inicio', k: 'mes', tab: 'inicio', arriba: 1, sel: () => $('.period-mid'), t: 'Elegí el período', x: 'Toda la app responde al mes que elijas acá.', a: 'Tocá el mes', ok: hoja,
       luego: { sel: () => $('#sheet .per-ops'), t: 'Meses, trimestres o años', x: 'Podés ver un mes, varios juntos o un rango libre. Más abajo están las otras opciones.' } },
-    { k: 'metrica', tab: 'inicio', arriba: 1, antes: () => { A.m0 = S.metric; A.m1 = S.metric === 'unid' ? 'fact' : 'unid'; }, sel: () => $(`#metricSeg [data-m="${A.m1}"]`), t: 'Pesos, metros o precio', x: 'Estos tres botones cambian lo que se mide en toda la app.', a: () => `Tocá ${METRIC_NAME[A.m1]}`, ok: () => S.metric === A.m1 },
-    { k: 'arco', tab: 'inicio', sel: () => $('#scr-inicio .hero .gauge') || $('#scr-inicio .hero'), t: 'Tu avance del período', x: () => S.metric === 'precio' ? 'Acá ves cómo está tu precio contra el objetivo.' : 'El número grande es el % logrado del objetivo. Si superás el 100%, una línea blanca marca el objetivo.' },
-    { k: 'desglose', tab: 'inicio', si: () => !!$('#scr-inicio .hero-exp'), antes: () => { if (HERO_ABIERTO) { HERO_ABIERTO = false; render(); } }, sel: () => $('#scr-inicio .hero-exp'), t: 'Abrí el detalle', x: 'Esta flecha muestra de dónde sale el avance.', a: 'Tocá la flecha', ok: () => HERO_ABIERTO,
-      luego: { sel: () => $('#scr-inicio .hero-desg'), t: 'Quién suma y quién falta', x: 'Cada barra es una parte de tu venta. Tocándolas se abren un nivel más.' } },
-    { k: 'diarias', tab: 'inicio', sel: () => $('#dailyChart') || $('#cDaily'), t: 'Ventas día por día', x: 'Tocá una barra para ver ese día. Con doble toque se abre qué se vendió y a quién.' },
-    { k: 'filtros', tab: 'inicio', arriba: 1, sel: () => $('#chips [data-act="filtros"]'), t: 'Filtrá lo que quieras ver', x: 'Zona, cliente, marca, producto y más. El filtro vale para toda la app.', a: 'Tocá el ícono de filtros', ok: hoja,
-      luego: { sel: () => $('#sheet .fsels > *'), t: 'Uno o varios valores', x: 'Abrí una lista y marcá lo que te interesa. Los filtros activos quedan a la vista para quitarlos con un toque.' } },
-    { k: 'analisis', tab: 'inicio', sel: tab('analisis'), t: 'Análisis: el ranking completo', x: 'Desde esta barra te movés entre las secciones.', a: 'Tocá Análisis', ok: () => S.tab === 'analisis' },
-    { k: 'dim', tab: 'analisis', arriba: 1, antes: () => { A.d0 = S.dimA; }, sel: () => $('#dimSeg'), t: 'Mirá la venta por donde quieras', x: 'Marca, categoría, producto, cliente o zona. Después, tocá cualquier barra para ver su detalle.', a: 'Elegí otra opción', ok: () => S.dimA !== A.d0 },
-    { k: 'equipo', tab: 'analisis', si: () => !esVend(), sel: tab('equipo'), t: 'Cómo viene cada vendedor', x: 'El ranking del equipo, con el avance y la proyección de cada uno.', a: 'Tocá Equipo', ok: () => S.tab === 'equipo',
+    { c: 'Inicio', k: 'metrica', tab: 'inicio', arriba: 1, antes: () => { if (S.metric === 'precio') { S.metric = 'fact'; render(); } A.m1 = S.metric === 'unid' ? 'fact' : 'unid'; }, sel: () => $(`#metricSeg [data-m="${A.m1}"]`), t: 'Pesos, metros o precio', x: 'Estos tres botones cambian lo que se mide en toda la app.', a: () => `Tocá ${METRIC_NAME[A.m1]}`, ok: () => S.metric === A.m1 },
+    { c: 'Inicio', k: 'arco', tab: 'inicio', sel: () => $('#scr-inicio .hero .gauge') || $('#scr-inicio .hero'), t: 'Tu avance del período', x: 'El número grande es el % logrado del objetivo. Si superás el 100%, una línea blanca marca dónde quedó el objetivo.' },
+    { c: 'Inicio', k: 'desglose', tab: 'inicio', si: () => !!$('#scr-inicio .hero-exp'), antes: () => { if (HERO_ABIERTO) { HERO_ABIERTO = false; render(); } }, sel: () => $('#scr-inicio .hero-exp'), t: 'Abrí el detalle', x: 'Esta flecha muestra de dónde sale el avance.', a: 'Tocá la flecha', ok: () => HERO_ABIERTO,
+      luego: { sel: () => $('#scr-inicio .hero-desg'), t: 'Quién suma y quién falta', x: 'Cada barra es una parte de tu venta. Tocándolas se abren un nivel más, y podés tener varias abiertas.' } },
+    { c: 'Inicio', k: 'diarias', tab: 'inicio', sel: () => $('#dailyChart') || $('#cDaily'), t: 'Ventas día por día', x: 'Tocá una barra para ver ese día. Con doble toque se abre qué se vendió y a quién.' },
+    { c: 'Inicio', k: 'filtros', tab: 'inicio', arriba: 1, sel: () => $('#chips [data-act="filtros"]'), t: 'Filtrá lo que quieras ver', x: 'Zona, cliente, marca, producto y más. El filtro vale para toda la app.', a: 'Tocá el ícono de filtros', ok: hoja,
+      luego: { sel: () => $('#sheet .fsels > *'), t: 'Uno o varios valores', x: 'Abrí una lista, marcá lo que te interesa y tocá “Aplicar filtros”, arriba. Los filtros activos quedan a la vista para quitarlos.' } },
+    { c: 'Back order', k: 'bo', nuevo: 1, si: hayBO, tab: 'inicio', antes: () => { S.bo = false; aUnidades(); render(); }, sel: () => $('#scr-inicio .hero-bo'), t: 'Sumá los pedidos pendientes', x: 'El back order (BO) son pedidos confirmados que todavía no se facturaron. Se mide en Cantidad y se prende con este botón.', a: 'Tocá BO', ok: () => !!S.bo,
+      luego: { ancho: 34, sel: () => $('#scr-inicio .gauge'), t: 'Lo que se suma, en celeste', x: 'El tramo celeste es el BO. Al final está el total de vendido + BO, y en el centro, a qué % llegarías si se factura todo.' } },
+    { c: 'Back order', k: 'boapp', nuevo: 1, si: hayBO, tab: 'inicio', antes: () => { S.bo = true; aUnidades(); render(); }, sel: () => $('#scr-inicio .hero-stats'), t: 'Y también en el resto de la app', x: 'Mientras esté prendido, el BO se suma en Análisis, Equipo y Zonas. Para apagarlo, tocá otra vez el botón, o usá el engranaje desde cualquier sección.' },
+    { c: 'Precios', k: 'precio', nuevo: 1, tab: 'inicio', arriba: 1, antes: () => { S.bo = false; if (S.metric === 'precio') S.metric = 'fact'; S.precioVs = 'curso'; render(); }, sel: () => $('#metricSeg [data-m="precio"]'), t: 'Ahora, los precios', x: 'Acá ves si estás vendiendo caro o barato, no cuánto vendés.', a: 'Tocá Precio', ok: () => S.metric === 'precio' },
+    { c: 'Precios', k: 'campana', nuevo: 1, tab: 'inicio', antes: enPrecio, sel: () => $('#scr-inicio .bell') || $('#scr-inicio .hero-bell'), t: 'La campana de precios', x: 'Muestra cómo se reparten los precios de las ventas. Donde la curva es más alta, se vendió más. La línea “Promedio” es el 0%: a la derecha, mejor precio; a la izquierda, más bajo.' },
+    { c: 'Precios', k: 'punto', nuevo: 1, tab: 'inicio', antes: enPrecio, sel: () => $('#scr-inicio .bell-head'), t: 'Dónde estás vos', x: 'Este % es la distancia entre tu precio y el promedio: es el punto marcado en la curva. Filtrá un cliente, una zona o un producto para ver dónde cae.' },
+    { c: 'Precios', k: 'contra', nuevo: 1, tab: 'inicio', antes: () => { S.precioVs = 'curso'; S.metric = 'precio'; render(); }, sel: () => $('#scr-inicio [data-pvs="prev"]'), t: '¿Contra qué se compara?', x: '“Mes en curso” compara con el promedio general de este mes. “Mes anterior” compara tu selección con sus propios precios del mes pasado.', a: 'Tocá Mes anterior', ok: () => S.precioVs === 'prev' },
+    { c: 'Precios', k: 'datosp', nuevo: 1, tab: 'inicio', antes: enPrecio, sel: () => $('#scr-inicio .hero-bell .hero-stats'), t: 'Los datos a revisar', x: 'Tu precio promedio, el del mes anterior y el objetivo. Debajo, la diferencia contra cada uno: verde es mejor precio; rojo, más bajo.' },
+    { c: 'Precios', k: 'bajo', nuevo: 1, tab: 'inicio', antes: enPrecio, sel: () => $('#scr-inicio .kpi-bpb'), t: 'Quién compra por debajo', x: 'Cuenta los clientes o productos con un precio al menos 2,5% más bajo que su referencia.', a: 'Tocá el recuadro', ok: hoja,
+      luego: { sel: () => $('#sheet .bp-row') || $('#sheet .seg'), t: 'Empezá por el de arriba', x: 'La lista va de mayor a menor pérdida en pesos. Tocando una fila se abre el detalle.' } },
+    { c: 'Precios', k: 'analisisp', nuevo: 1, tab: 'inicio', antes: () => { enPrecio(); S.vista = 'obj'; S.dimA = 'marca'; }, sel: tab('analisis'), t: 'Los precios en Análisis', x: 'La métrica Precio también cambia las otras secciones.', a: 'Tocá Análisis', ok: () => S.tab === 'analisis',
+      luego: { sel: () => $('#scr-analisis .rows > li') || $('#scr-analisis .alist > li'), t: 'Contra el objetivo', x: 'El centro de la barra es el precio objetivo: hacia la derecha estás por encima y hacia la izquierda, por debajo.' } },
+    { c: 'Precios', k: 'promedio', nuevo: 1, tab: 'analisis', arriba: 1, antes: () => { S.metric = 'precio'; S.precioVs = 'curso'; S.vista = 'obj'; S.dimA = 'marca'; render(); }, sel: () => $('#vistaSeg [data-vista="acum"]'), t: 'Contra el promedio', x: 'La otra vista compara cada uno con el precio promedio de su grupo.', a: 'Tocá Vs. promedio', ok: () => S.vista === 'acum',
+      luego: { sel: () => $('#scr-analisis .prow'), t: 'La flecha es la diferencia', x: 'La línea marca el promedio. La flecha verde muestra cuánto lo superás y la roja, cuánto te falta. A la derecha están el precio y el %.' } },
+    { c: 'Análisis', k: 'dim', tab: 'analisis', arriba: 1, antes: () => { S.metric = 'fact'; S.vista = 'obj'; render(); A.d0 = S.dimA; }, sel: () => $('#dimSeg'), t: 'Mirá la venta por donde quieras', x: 'Volvimos a Facturación. Elegí marca, categoría, producto, cliente o zona, y tocá cualquier barra para ver su detalle.', a: 'Elegí otra opción', ok: () => S.dimA !== A.d0 },
+    { c: 'Equipo y clientes', k: 'equipo', tab: 'analisis', si: () => !esVend(), antes: deVuelta, sel: tab('equipo'), t: 'Cómo viene cada vendedor', x: 'El ranking del equipo, con el avance y la proyección de cada uno.', a: 'Tocá Equipo', ok: () => S.tab === 'equipo',
       luego: { sel: () => $('#scr-equipo .rows > li'), t: 'Una fila por persona', x: 'El anillo es el % logrado. Tocando una fila ves sus clientes y productos.' } },
-    { k: 'zonas', tab: () => esVend() ? 'analisis' : 'equipo', sel: tab('mapa'), t: 'Zonas: tus clientes en el mapa', x: 'Quién crece, quién cae y quién dejó de comprar.', a: 'Tocá Zonas', ok: () => S.tab === 'mapa' },
-    { k: 'cliente', tab: 'mapa', si: conMapa, sel: () => $('#mapLista .map-row'), t: 'Abrí la ficha de un cliente', x: 'Debajo del mapa está la lista. Cada cliente tiene su propia ficha.', a: 'Tocá este cliente', ok: () => hoja() && !!$('#btnWa'),
-      luego: { sel: () => $('#sheet .btns'), t: 'Listo para salir a la calle', x: '“Cómo llegar” abre el mapa. “WhatsApp” envía la ficha como imagen.' } },
-    { k: 'opciones', tab: 'mapa', arriba: 1, sel: () => $('#btnActualizar'), t: 'Opciones', x: 'El engranaje guarda los ajustes de la app.', a: 'Tocá el engranaje', ok: () => hoja() && !!$('#sheet .aj'),
-      luego: { sel: () => $('#sheet [data-act="tutorial"]'), t: 'El tutorial queda acá', x: () => `${hayBO() ? 'En esta lista también ves los pedidos pendientes, ' : 'En esta lista también '}cambiás el tamaño de la letra y actualizás los datos.`, b: 'Terminar' } },
+    { c: 'Equipo y clientes', k: 'zonas', tab: () => esVend() ? 'analisis' : 'equipo', antes: deVuelta, sel: tab('mapa'), t: 'Zonas: tus clientes en el mapa', x: 'Quién crece, quién cae y quién dejó de comprar.', a: 'Tocá Zonas', ok: () => S.tab === 'mapa' },
+    { c: 'Equipo y clientes', k: 'cliente', tab: 'mapa', si: conMapa, antes: deVuelta, sel: () => $('#mapLista .map-row'), t: 'Abrí la ficha de un cliente', x: 'Debajo del mapa está la lista. Cada cliente tiene su propia ficha.', a: 'Tocá este cliente', ok: () => hoja() && !!$('#btnWa'),
+      luego: { sel: () => $('#sheet .stat3'), t: 'Lo importante, de un vistazo', x: 'Cuánto compró, cómo viene contra los 3 meses anteriores y cuándo fue su última compra. Más abajo, su evolución mes a mes.' } },
+    { c: 'Equipo y clientes', k: 'whatsapp', nuevo: 1, sigue: 1, tab: 'mapa', si: conMapa, antes: () => { deVuelta(); ficha(); }, sel: () => $('#btnWa'), t: 'Enviá la ficha por WhatsApp', x: 'Arma una imagen con lo que estás viendo. Probalo: en el tutorial no se envía nada.', a: 'Tocá WhatsApp', ok: () => { const i = $('#waMuestra img'); return !!i && i.complete && i.naturalWidth > 0; },
+      luego: { sel: () => $('#waMuestra'), t: 'Así llega al chat', x: 'En la app de verdad, al tocar el botón se abre WhatsApp y elegís a quién mandársela. “Cómo llegar” te guía hasta el cliente.' } },
+    { c: 'Equipo y clientes', k: 'opciones', tab: 'mapa', arriba: 1, antes: deVuelta, sel: () => $('#btnActualizar'), t: 'Opciones', x: 'El engranaje guarda los ajustes de la app.', a: 'Tocá el engranaje', ok: () => hoja() && !!$('#sheet .aj'),
+      luego: { sel: () => $('#sheet [data-act="tutorial"]'), t: 'El tutorial queda acá', x: () => `${hayBO() ? 'En esta lista también prendés o apagás el back order, ' : 'En esta lista también '}cambiás el tamaño de la letra y actualizás los datos.`, b: 'Terminar' } },
   ];
   const v = f => typeof f === 'function' ? f() : f;
 
   function pedir() {                                     // se llama en cada render: arranca solo si a este usuario le falta
-    if (A || agenda || !SES || modo() === 'no' || (est[id()] || {}).fin) return;
+    if (A || agenda || !SES || modo() === 'no' || !pendiente()) return;
     agenda = setInterval(() => {
       if (!SES || SIN_DATOS || NECESITA_CONEXION) { clearInterval(agenda); agenda = 0; return; }
       if (document.getElementById('intro') || $('#apkMin') || !$('#login').hidden || !$('#sheetWrap').hidden) return;
       clearInterval(agenda); agenda = 0;
-      if (modo() !== 'no' && !(est[id()] || {}).fin) iniciar(false);
+      if (modo() !== 'no' && pendiente()) iniciar(false);
     }, 200);
   }
   function iniciar(manual) {
     if (A || !SES) return;
     const guardado = !manual && (est[id()] || {}).paso;
-    A = { manual, de: id(), i: 0, fase: null, previo: { metric: S.metric, dimA: S.dimA, hero: HERO_ABIERTO } };
+    A = { manual, de: id(), i: 0, fase: null, nuevos: !manual && pendiente() === 'nuevos', previo: { metric: S.metric, dimA: S.dimA, hero: HERO_ABIERTO, bo: S.bo, vista: S.vista, periodo: S.periodo, rango: S.rango, precioVs: S.precioVs } };
     irTab('inicio');
-    A.pasos = PASOS.filter(p => !p.si || p.si());
+    A.pasos = PASOS.filter(p => (A.nuevos ? p.nuevo : !p.solo) && (!p.si || p.si()));
+    A.caps = [...new Set(A.pasos.map(p => p.c))];
     A.i = Math.max(0, A.pasos.findIndex(p => p.k === guardado));
     const d = document.createElement('div'); d.className = 'tour'; d.id = 'tour';
     d.innerHTML = '<div class="tour-h"></div><div class="tour-b"></div><div class="tour-t" role="dialog" aria-modal="true" aria-live="polite" tabindex="-1"></div>';
     document.body.appendChild(d); document.body.classList.add('tour-on');
     A.el = d; A.h = d.querySelector('.tour-h'); A.b = d.querySelector('.tour-b'); A.t = d.querySelector('.tour-t');
-    if (!A.i) REG.anotar('tutorial', manual ? 'lo volvió a ver' : 'empezó');
+    if (!A.i) REG.anotar('tutorial', manual ? 'lo volvió a ver' : A.nuevos ? 'empezó los pasos nuevos' : 'empezó');
     entrar(); A.raf = requestAnimationFrame(cuadro);
   }
   function irTab(t) { if (S.tab !== t) { S.tab = t; render(); } }
@@ -6775,14 +6839,16 @@ const TOUR = (() => {
     A.el.classList.toggle('accion', accion);
     const n = A.i + 1, N = A.pasos.length, omit = A.manual ? 'Salir' : modo() === 'omitible' ? 'Omitir tutorial' : '';
     A.t.className = 'tour-t';
-    A.t.innerHTML = `<div class="tour-p"><span>Paso ${n} de ${N}</span><span class="br"><i style="width:${((n - 1) / N * 100).toFixed(1)}%"></i></span></div><h2>${v(f.t)}</h2><p>${v(f.x)}</p>
+    // Una barra por capítulo: llena la de los que pasaron y parcial la del actual
+    const cap = A.pasos[A.i].c, tramo = m => A.caps.map(c => { const l = A.pasos.map((x, j) => x.c === c ? j : -1).filter(j => j >= 0); return Math.max(0, Math.min(1, (m - l[0]) / l.length)) * 100; });
+    A.t.innerHTML = `<div class="tour-p"><span>Paso ${n} de ${N}</span><span class="tour-caps">${tramo(n - 1).map(w => `<span class="br"><i style="width:${w.toFixed(1)}%"></i></span>`).join('')}</span></div><p class="tour-cap">${cap}</p><h2>${v(f.t)}</h2><p>${v(f.x)}</p>
       <div class="tour-a">${omit ? `<button class="om" data-tour="om">${omit}</button>` : ''}${accion ? `<span class="ac">👆 ${esc(v(f.a))}</span>` : `<button class="go" data-tour="ok">${v(f.b) || 'Siguiente'}</button>`}</div>`;
-    const mio = A; requestAnimationFrame(() => { if (A !== mio || A.fase !== f) return; const br = A.t.querySelector('.br i'); if (br) br.style.width = (n / N * 100).toFixed(1) + '%'; (A.t.querySelector('[data-tour="ok"]') || A.t).focus({ preventScroll: true }); });
+    const mio = A; requestAnimationFrame(() => { if (A !== mio || A.fase !== f) return; tramo(n).forEach((w, j) => { const br = A.t.querySelectorAll('.br i')[j]; if (br) br.style.width = w.toFixed(1) + '%'; }); (A.t.querySelector('[data-tour="ok"]') || A.t).focus({ preventScroll: true }); });
   }
   const blanco = () => { const e = A && A.fase && A.fase.sel ? A.fase.sel() : null; return e && e.getClientRects().length ? e : null; };
   /** Deja el elemento a la vista, lejos del encabezado fijo y con lugar para el globo. */
   function mostrarEl(e) {
-    if (A.fase === A.pasos[A.i] && A.fase.arriba) return;
+    if (A.fase === A.pasos[A.i] && A.fase.arriba && e.getBoundingClientRect().bottom < innerHeight - 90) return;
     if (e.closest('.nav-wrap')) return;
     const r = e.getBoundingClientRect(), enHoja = e.closest('#sheet');
     if (enHoja) { enHoja.scrollTop += r.top - enHoja.getBoundingClientRect().top - Math.max(70, (enHoja.clientHeight - r.height) / 2); return; }
@@ -6813,7 +6879,7 @@ const TOUR = (() => {
     else {
       const r = e.getBoundingClientRect(), pd = 6;
       let top = 0, bot = H; const sh = e.closest('#sheet'); if (sh) { const q = sh.getBoundingClientRect(); top = q.top; bot = q.bottom; }
-      L = Math.max(4, r.left - pd); T = Math.max(4, top, r.top - pd); R = Math.min(W - 4, r.right + pd); B = Math.max(T, Math.min(H - 4, bot, r.bottom + pd));
+      const pw = pd + (A.fase.ancho || 0); L = Math.max(4, r.left - pw); T = Math.max(4, top, r.top - pd); R = Math.min(W - 4, r.right + pw); B = Math.max(T, Math.min(H - 4, bot, r.bottom + pd));
       const ab = H - B, ar = T; x = Math.max(M, Math.min(W - tw - M, (L + R) / 2 - tw / 2));
       if (ab >= th + G + M) y = B + G; else if (ar >= th + G + ms) y = T - G - th;
       else if (W - R >= tw + G + M) { x = R + G; y = Math.max(ms, Math.min(H - th - M, (T + B - th) / 2)); }
@@ -6843,11 +6909,12 @@ const TOUR = (() => {
     if (A.fase === p && p.luego && (!A.accion || p.ok())) { fase(p.luego, false); return; }
     A.ocupado = true;
     const mio = A, seguir = () => { if (A !== mio) return; if (A.i + 1 >= A.pasos.length) { final(); return; } A.i++; entrar(); };
-    if (!$('#sheetWrap').hidden) { closeSheet(); setTimeout(seguir, 330); } else seguir();
+    const sig = A.pasos[A.i + 1];
+    if (!$('#sheetWrap').hidden && !(sig && sig.sigue && $('#btnWa'))) { closeSheet(); setTimeout(seguir, 330); } else seguir();
   }
-  function completar(detalle) { if (!A.manual || !(est[A.de] || {}).fin) est[A.de] = { fin: new Date().toISOString() }; guardar(); REG.anotar('tutorial', detalle); }
+  function completar(detalle) { est[A.de] = { fin: new Date().toISOString(), v: V }; guardar(); REG.anotar('tutorial', detalle); }
   function final() {
-    completar(A.manual ? 'lo terminó de nuevo' : 'terminó');
+    completar(A.manual ? 'lo terminó de nuevo' : A.nuevos ? 'terminó los pasos nuevos' : 'terminó');
     A.fin = true; A.accion = false; A.fase = { fin: 1 }; A.ocupado = false; A.pos = ''; A.el.classList.remove('accion');
     A.t.className = 'tour-t tour-fin';
     A.t.innerHTML = `<div class="em">🏆</div><h2>¡Recorrido completo!</h2><p>Ya conocés Pulso. Si querés repasar algo, está en el engranaje, en “Ver tutorial”.</p><div class="tour-a"><button class="go" data-tour="fin">Ir a la app</button></div>`;
@@ -6857,7 +6924,7 @@ const TOUR = (() => {
   }
   function quitar() {
     const p = A.previo; cancelAnimationFrame(A.raf); A.el.remove(); document.body.classList.remove('tour-on'); A = null;
-    S.metric = p.metric; S.dimA = p.dimA; HERO_ABIERTO = p.hero; guardarUI();
+    S.metric = p.metric; S.dimA = p.dimA; HERO_ABIERTO = p.hero; S.bo = p.bo; S.vista = p.vista; S.precioVs = p.precioVs; if (IDX.periodos.includes(p.periodo)) { S.periodo = p.periodo; S.rango = p.rango; } guardarUI();
   }
   function salir() {
     const cerrar = () => { quitar(); S.tab = 'inicio'; render(); window.scrollTo({ top: 0, behavior: 'instant' }); };

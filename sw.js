@@ -1,5 +1,5 @@
-/* Pulso Comercial · service worker v0.56 (d3d24766) */
-const CACHE = 'pulso-v0.56-d3d24766';
+/* Pulso Comercial · service worker v0.57 (8ef2a956) */
+const CACHE = 'pulso-v0.57-8ef2a956';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('message', e => { if (e.data === 'activar') self.skipWaiting(); });
