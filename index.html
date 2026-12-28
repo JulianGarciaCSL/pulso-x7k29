@@ -1849,6 +1849,13 @@ button.kpi:active{transform:scale(.98)}
 .c-bo-line{stroke:var(--bo);stroke-width:3;stroke-dasharray:3 3;stroke-linecap:round}
 .c-bo-dot{fill:var(--bo);stroke:#fff;stroke-width:1.5}
 .ro-bo{font-size:calc(12px * var(--fz,1));font-weight:700;color:var(--bo)}
+/* v0.59 · siglas de vendedores y BO en Equipo */
+.chip.chip-vd{font-weight:700;letter-spacing:.02em}
+.eq-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.eq-head>div{min-width:0}
+.hero-bo.eq-bo{flex:none;margin-top:2px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.hero-bo.eq-bo i{background:#B9BDC3}
+.hero-bo.eq-bo[aria-pressed="true"]{color:#2F7CAB}.hero-bo.eq-bo[aria-pressed="true"] i{background:var(--bo)}
 /* v0.57 · desglose compacto y tutorial por capítulos */
 .g-tot.bo{fill:#9FD2F0}
 .gauge.con-pie{margin-bottom:calc(40px * var(--fzg,1))}
@@ -2089,7 +2096,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.58 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.59 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -5096,7 +5103,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.58</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.59</p></div>`;
 }
 
 /* ============================================================================
@@ -5153,7 +5160,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.58</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.59</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5224,7 +5231,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.58</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.59</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5265,7 +5272,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.58${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.59${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5296,6 +5303,7 @@ function iniciarSesion(u) {
   store.set(KEY_SES, JSON.stringify(SES));
   LOGIN = { paso: 'rol', rol: null, usuario: null };
   for (const k in S.f) S.f[k] = null;
+  CANAL_DE = null;
   S.tab = 'inicio'; S.selDia = null;
   $('#login').hidden = true; $('#login').innerHTML = '';
   document.body.style.overflow = '';
@@ -5343,6 +5351,7 @@ function animarBarras(root) {
 }
 
 function render() {
+  if (SES && DATA && IDX) canalVend();
   if (SIN_DATOS) { mostrarArchivo(); return; }
   if (NECESITA_CONEXION) { mostrarConexion(); return; }
   if (!SES) { mostrarLogin(); return; }
@@ -5444,6 +5453,41 @@ window.addEventListener('scroll', encabezadoScroll, { passive: true });
 window.addEventListener('resize', () => { ajustarBanda(); moverIndicador(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ajustarBanda(); moverIndicador(); });
 
+/** v0.59 · Sigla del vendedor: su código (hoja CLIENTE o USUARIOS); si no tiene o es largo, las iniciales. */
+function siglaVend(n) {
+  let c = ''; for (const i of IDX.clienteInfo.values()) if (i.vendedor === n && i.vendCod) { c = i.vendCod; break; }
+  if (!c || c === n) { const u = usuarios().find(x => x.usuario === n && x.rol === 'vendedor' && x.codigo); if (u) c = u.codigo; }
+  c = String(c || '').trim();
+  return c && c.length <= 5 ? c.toUpperCase() : n.length <= 4 ? n.toUpperCase() : iniciales(n);
+}
+/** v0.59 · Canales del vendedor: arranca solo con NA y después recuerda, en este equipo, los que dejó prendidos. */
+const KEY_CANAL = 'pulsoComercial.v1.canalVend';
+let CANAL_DE = null;                                     // vendedor al que ya se le aplicó el canal
+const leerCanal = () => { try { return JSON.parse(store.get(KEY_CANAL) || '{}') || {}; } catch (e) { return {}; } };
+function canalVend() {
+  if (!esVend() || CANAL_DE === SES.usuario) return;
+  CANAL_DE = SES.usuario;
+  const todos = canalesHdr(); if (todos.length < 2) { S.f.canalDist = null; return; }
+  const g = leerCanal()[SES.usuario];
+  if (g === '*') { S.f.canalDist = null; return; }
+  const l = Array.isArray(g) ? todos.filter(c => g.includes(c)) : [];
+  if (l.length) { ponerCanal(l); return; }
+  // Sin nada guardado: solo NA, salvo que su cartera no tenga NA (ej. exportaciones)
+  const tieneNA = [...IDX.clienteInfo.values()].some(c => c.vendedor === SES.usuario && c.canalDist === 'NA') || DATA.ventas.some(v => enScope(v) && v.canalDist === 'NA');
+  if (tieneNA) ponerCanal(['NA']); else S.f.canalDist = null;
+}
+/** Aplica una lista de canales. Para el vendedor, sus ventas sin canal informado van junto con NA, así no se pierden de vista. */
+function ponerCanal(l) {
+  const todos = canalesHdr(); l = l.filter(Boolean);
+  if (!l.length || todos.every(c => l.includes(c))) { S.f.canalDist = null; return; }
+  if (esVend() && l.includes('NA') && DATA.ventas.some(v => enScope(v) && !v.canalDist)) l = l.concat('');
+  S.f.canalDist = l.length === 1 ? l[0] : l;
+}
+function guardarCanal() {
+  if (!esVend()) return;
+  const g = leerCanal(); g[SES.usuario] = S.f.canalDist == null ? '*' : listaF(S.f.canalDist).filter(Boolean);
+  store.set(KEY_CANAL, JSON.stringify(g));
+}
 function renderCtx() {
   const p = S.periodo, L = perLabel(p), cal = calSel();
   $('#perName').textContent = esRango() ? lblSel() : L.mes + ' ' + L.anio;
@@ -5459,12 +5503,20 @@ function renderCtx() {
   moverIndicador();
 
   renderCatTog();
-  const nF = Object.keys(S.f).filter(k => S.f[k] != null && !(esVend() && k === 'vendedor')).length;
+  // El canal del vendedor se ve y se cambia en los botones NA / IN / EX: no cuenta como filtro
+  const propio = k => esVend() && (k === 'vendedor' || k === 'canalDist');
+  const siglas = !esVend() && S.tab !== 'equipo';        // v0.59: en Equipo quedan las marcas
+  const nF = Object.keys(S.f).filter(k => S.f[k] != null && !propio(k)).length;
   let h = `<button class="chip icon" data-act="filtros" aria-label="Abrir filtros">${ico('grid', 'sm')}${nF ? `<span class="badge">${nF}</span>` : ''}</button>`;
   const nMan = DATA.ventas.filter(v => esManual(v) && enScope(v)).length;
   if (nMan) h += `<button class="chip sim ${S.sim ? 'on' : ''}" data-act="sim" aria-pressed="${S.sim}"><i></i>Simulación ${S.sim ? 'visible' : 'oculta'} · ${nMan}</button>`;
-  for (const k in S.f) if (S.f[k] != null && !(esVend() && k === 'vendedor') && !$(`#catTog .tog-g[data-g="${k}"]`)) h += `<button class="chip on" ${k === 'marca' && !Array.isArray(S.f[k]) ? `style="background:${colorMarca(S.f[k])};color:#fff" ` : ''}data-quitar="${k}" aria-label="Quitar filtro ${esc(DIMS[k])}">${Array.isArray(S.f[k]) && S.f[k].length <= 2 ? `<small>${esc(DIMS[k])}</small> ` : ''}${esc(txtF(k, S.f[k]))}${ico('x', 'x')}</button>`;
-  const marcas = opcionesF('marca', S.f).filter(m => !enF(m, S.f.marca));
+  if (siglas && S.f.vendedor != null) h += listaF(S.f.vendedor).map(v => `<button class="chip on chip-vd" data-vdq="${esc(v)}" title="${esc(v)}" aria-label="Quitar vendedor ${esc(v)}">${esc(siglaVend(v))}${ico('x', 'x')}</button>`).join('');
+  for (const k in S.f) if (S.f[k] != null && !propio(k) && !(siglas && k === 'vendedor') && !$(`#catTog .tog-g[data-g="${k}"]`)) h += `<button class="chip on" ${k === 'marca' && !Array.isArray(S.f[k]) ? `style="background:${colorMarca(S.f[k])};color:#fff" ` : ''}data-quitar="${k}" aria-label="Quitar filtro ${esc(DIMS[k])}">${Array.isArray(S.f[k]) && S.f[k].length <= 2 ? `<small>${esc(DIMS[k])}</small> ` : ''}${esc(txtF(k, S.f[k]))}${ico('x', 'x')}</button>`;
+  if (siglas) {
+    const vs = opcionesF('vendedor', S.f).filter(v => v && v !== 'Sin asignar' && !enF(v, S.f.vendedor)).map(v => [siglaVend(v), v]).sort((a, b) => a[0].localeCompare(b[0], 'es') || a[1].localeCompare(b[1], 'es'));
+    if (vs.length) h += '<span class="chip-sep"></span>' + vs.map(([s, v]) => `<button class="chip chip-vd" data-vd="${esc(v)}" title="${esc(v)}" aria-label="Filtrar por ${esc(v)}">${esc(s)}</button>`).join('');
+  }
+  const marcas = siglas ? [] : opcionesF('marca', S.f).filter(m => !enF(m, S.f.marca));
   if (marcas.length) {
     h += '<span class="chip-sep"></span>';
     h += marcas.map(m => `<button class="chip chip-mk" data-marca="${esc(m)}" style="color:${colorMarca(m)}"><i style="background:${colorMarca(m)}"></i>${esc(m)}</button>`).join('');
@@ -5557,12 +5609,14 @@ function gaugeSVG(t, tBO, rObj, rFin) {
   return s + '</svg>';
 }
 
+/** El back order es solo cantidad: el botón va en Cantidad y en el período que tiene pedidos pendientes. */
+const conBotonBO = cal => S.metric === 'unid' && hayBO() && !cal.closed && coincidePer(boPer(), SEL);
 function heroHTML(a, cal, e) {
   const m = S.metric;
   if (m === 'precio') return heroPrecioHTML(a, cal, e);
   const dotCol = { good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', neu: 'var(--hero-muted)' }[e.estado.k];
   // v0.56: en Cantidad, el período con pedidos pendientes lleva el botón BO; en el resto queda la etiqueta de estado
-  const conBoton = m === 'unid' && hayBO() && !cal.closed && coincidePer(boPer(), SEL);
+  const conBoton = conBotonBO(cal);
   const pillH = conBoton ? `<button class="hero-bo" data-act="bo" aria-pressed="${!!S.bo}" aria-label="Sumar back order">BO<i></i></button>`
     : `<span class="hero-pill"><span class="dot" style="background:${dotCol}"></span>${esc(e.estado.t)}</span>`;
   let big, sub, t, rot, stats, foot;
@@ -5737,7 +5791,7 @@ function togCanal(c) {
   const todos = canalesHdr(), act = S.f.canalDist == null ? todos.slice() : todos.filter(x => enF(x, S.f.canalDist));
   const nuevo = act.includes(c) ? act.filter(x => x !== c) : act.concat(c);
   if (!nuevo.length) { toast('Dejá al menos un canal encendido'); return; }
-  S.f.canalDist = nuevo.length === todos.length ? null : nuevo.length === 1 ? nuevo[0] : nuevo;
+  ponerCanal(nuevo); guardarCanal();
   S.selDia = null;
   const y = window.scrollY; render(); window.scrollTo({ top: y });
 }
@@ -5934,7 +5988,7 @@ function renderEquipo() {
   const lbl = S.metric === 'precio' ? ['En precio', 'Atención', 'Bajo precio'] : enCurso ? ['Proyectan cumplir', 'Cerca', 'No llegan'] : ['Cumplieron', 'Cerca', 'No cumplieron'];
   // v0.36: el anillo muestra solo el alcance real vs. objetivo; en el mes en curso va en gris (la proyección queda en el texto de abajo)
   const colAnillo = r => enCurso ? 'real' : r.e.estado.k;
-  el.innerHTML = `<h1 class="section-t">Equipo</h1><p class="section-s">Ranking por ${S.metric === 'precio' ? 'precio logrado' : '% logrado de ' + METRIC_NAME[S.metric].toLowerCase()} · ${esc(lblSel())}</p>
+  el.innerHTML = `<div class="eq-head"><div><h1 class="section-t">Equipo</h1><p class="section-s">Ranking por ${S.metric === 'precio' ? 'precio logrado' : '% logrado de ' + METRIC_NAME[S.metric].toLowerCase()}${S.bo && conBotonBO(cal) ? ' + BO' : ''} · ${esc(lblSel())}</p></div>${conBotonBO(cal) ? `<button class="hero-bo eq-bo" data-act="bo" aria-pressed="${!!S.bo}" aria-label="Sumar back order">BO<i></i></button>` : ''}</div>
     ${cal.closed || S.metric === 'precio' || enCurso ? `<div class="team-sum">
       <div><b>${cuenta.good}</b><span class="pill st-good">${ico('check')}${lbl[0]}</span></div>
       <div><b>${cuenta.warn}</b><span class="pill st-warn">${ico('alert')}${lbl[1]}</span></div>
@@ -5990,7 +6044,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.58 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.59 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6159,6 +6213,7 @@ function aplicarDatos(nuevo, origen) {
   S.selDia = null;
   for (const k in S.f) if (S.f[k] != null) { const ok = listaF(S.f[k]).filter(v => IDX.valores[k].includes(v)); S.f[k] = !ok.length ? null : ok.length === 1 ? ok[0] : ok; }
   if (SES && !usuarios().some(u => u.usuario === SES.usuario && u.rol === SES.rol)) { SES = null; store.del(KEY_SES); }
+  CANAL_DE = null;
   guardar();
   render();
 }
@@ -6287,9 +6342,10 @@ function sheetFiltros() {
         const v = [...d.querySelectorAll('.fops input:checked')].map(x => x.value);
         S.f[k] = !v.length ? null : v.length === 1 ? v[0] : v;
       }
+      if (esVend()) { ponerCanal(listaF(S.f.canalDist)); guardarCanal(); }
       S.selDia = null; ABIERTOS.clear(); closeSheet(); render();
     };
-    $('#fLimpiar', sh).onclick = () => { for (const k in S.f) S.f[k] = null; S.selDia = null; closeSheet(); render(); };
+    $('#fLimpiar', sh).onclick = () => { for (const k in S.f) if (!(esVend() && k === 'canalDist')) S.f[k] = null; S.selDia = null; closeSheet(); render(); };
   });
 }
 
@@ -6503,6 +6559,11 @@ document.addEventListener('click', ev => {
   if (t.dataset.vista) { S.vista = t.dataset.vista; render(); animarBarras($('#scr-analisis')); if (!$('#sheetWrap').hidden && detState) sheetDetalle(detState.dim, detState.key, detState.sub2); return; }
   if (t.dataset.tree) { const id = t.dataset.tree; if (ABIERTOS.has(id)) { [...ABIERTOS].forEach(x => { if (x === id || x.startsWith(id + '»')) ABIERTOS.delete(x); }); } else { ABIERTOS.add(id); RECIEN = id; } renderAnalisis(); RECIEN = null; return; }
   if (t.dataset.sub && detState) { sheetDetalle(detState.dim, detState.key, t.dataset.sub); return; }
+  if (t.dataset.vd || t.dataset.vdq) {                    // v0.59: siglas, se suman
+    const l = listaF(S.f.vendedor), n = t.dataset.vd ? [...l, t.dataset.vd] : l.filter(x => x !== t.dataset.vdq);
+    S.f.vendedor = !n.length ? null : n.length === 1 ? n[0] : n; S.selDia = null;
+    render(); $('#chips').scrollLeft = 0; return;
+  }
   if (t.dataset.quitar) { S.f[t.dataset.quitar] = null; S.selDia = null; render(); return; }
   if (t.dataset.fz) { S.fz = +t.dataset.fz; aplicarLetra(); render(); requestAnimationFrame(() => { ajustarBanda(); moverIndicador(); encabezadoScroll(); }); if ($('#sheet .aj')) sheetAjustes(); return; }
   if (t.dataset.hcan) { togCanal(t.dataset.hcan); return; }
@@ -6635,7 +6696,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.58';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.59';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6699,7 +6760,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.58', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.59', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
