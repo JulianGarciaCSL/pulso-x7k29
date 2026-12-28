@@ -2104,7 +2104,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.60 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.61 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -4906,6 +4906,14 @@ function buildIndex() {
       precioProd.set(k, a);
     });
   });
+  // v0.61: con objetivos por canal hay varias filas por zona y producto: vale el precio promedio ponderado
+  const pond = new Map();
+  d.objetivos.forEach(o => {
+    if (!o.canalEx || !(o.unidades > 0)) return;
+    const z = [o.periodo, o.zona].join('|') + '|';
+    new Set([...(o.origenP ? [z + kProdC(o) + '#' + o.origenP] : []), z + kProdC(o), z + kProd(o)]).forEach(k => { const a = pond.get(k) || { f: 0, u: 0 }; a.f += o.precio * o.unidades; a.u += o.unidades; pond.set(k, a); });
+  });
+  pond.forEach((a, k) => precioObj.set(k, a.f / a.u));
   let maxFecha = '';
   [...d.objetivos, ...d.ventas].forEach(r => {
     for (const k in valores) if (r[k] && typeof r[k] === 'string') valores[k].add(r[k]);
@@ -5117,7 +5125,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.60</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.61</p></div>`;
 }
 
 /* ============================================================================
@@ -5174,7 +5182,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.60</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.61</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5245,7 +5253,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.60</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.61</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5286,7 +5294,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.60${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.61${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5713,8 +5721,10 @@ function heroDesglose(cal) {
     }).join('');
   const prim = conOr ? 'origenP' : 'categoria';
   let filas;
+  // IN y EX llevan objetivo solo si todo el período lo trae abierto por canal (Power BI)
+  const objPer = porCanal ? DATA.objetivos.filter(o => enSel(o.periodo)) : [], objCanal = objPer.length > 0 && objPer.every(o => o.canalEx);
   if (porCanal) filas = cans.map(c => [c, agg(SEL, { ...S.f, canalDist: c })]).sort(orden).map(([c, a]) => {
-    const id = 'can:' + c, ab = HERO_AB.has(id), nac = c === 'NA';
+    const id = 'can:' + c, ab = HERO_AB.has(id), nac = c === 'NA' || objCanal;
     return barra(nac ? a : sinObj(a), c, 0, { act: 'heroRama', k: id, abierto: ab }) + (ab ? rama(prim, { ...S.f, canalDist: c }, 1, id, !nac) : '');
   }).join('');
   else filas = rama(prim, S.f, 0, '', false);
@@ -6066,7 +6076,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.60 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.61 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6130,7 +6140,7 @@ function expandirV2(raw) {
   const zonaVend = new Map(); clientes.forEach(c => { if (!zonaVend.has(c.zona)) zonaVend.set(c.zona, c.vendedorNombre); });
   // v0.38: canales del cliente. Los objetivos van por zona: llevan la lista de canales de los clientes de su zona.
   const zonaCan = new Map(); clientes.forEach(c => { let z = zonaCan.get(c.zona); if (!z) zonaCan.set(c.zona, z = { d: new Set(), t: new Set() }); if (c.canalDist) z.d.add(c.canalDist); if (c.canalTipo) z.t.add(c.canalTipo); });
-  const objetivos = (raw.objetivos || []).map(o => ({ periodo: o.periodo, zona: o.zona, canalDist: [...((zonaCan.get(o.zona) || {}).d || [])], canalTipo: [...((zonaCan.get(o.zona) || {}).t || [])], vendedor: zonaVend.get(o.zona) || 'Sin asignar', marca: o.marca, categoria: o.categoria || '', producto: o.producto, calidad: String(o.calidad || '').trim(), origenP: origP(o.origenP), unidades: +o.cantidad || 0, precio: +o.precioObjetivo || 0, precioLista: +o.precioLista || 0 }))
+  const objetivos = (raw.objetivos || []).map(o => ({ periodo: o.periodo, zona: o.zona, /* v0.61: de Power BI llega con su canal; del Excel, vale para todos los de su zona */ ...(o.canalDist !== undefined ? { canalEx: true, canalDist: o.canalDist || 'NA', canalTipo: o.canalTipo || '' } : { canalDist: [...((zonaCan.get(o.zona) || {}).d || [])], canalTipo: [...((zonaCan.get(o.zona) || {}).t || [])] }), vendedor: zonaVend.get(o.zona) || 'Sin asignar', marca: o.marca, categoria: o.categoria || '', producto: o.producto, calidad: String(o.calidad || '').trim(), origenP: origP(o.origenP), unidades: +o.cantidad || 0, precio: +o.precioObjetivo || 0, precioLista: +o.precioLista || 0 }))
     .filter(o => o.periodo && o.zona && o.marca && o.producto);
   const ventas = [];
   const calSku = new Map((raw.productos || []).filter(x => x.sku && x.calidad).map(x => [String(x.sku), String(x.calidad).trim()]));
@@ -6718,7 +6728,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.60';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.61';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6782,7 +6792,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.60', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.61', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
