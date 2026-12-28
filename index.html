@@ -1849,6 +1849,14 @@ button.kpi:active{transform:scale(.98)}
 .c-bo-line{stroke:var(--bo);stroke-width:3;stroke-dasharray:3 3;stroke-linecap:round}
 .c-bo-dot{fill:var(--bo);stroke:#fff;stroke-width:1.5}
 .ro-bo{font-size:calc(12px * var(--fz,1));font-weight:700;color:var(--bo)}
+/* v0.60 · Equipo en Precio */
+.team-sum.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.team-sum.dos .pill{white-space:normal;max-width:100%}
+.eq-precio .plist .abar{height:calc(56px * var(--oz,1))}
+.eq-precio .plist .abar-n{left:calc(56px * var(--oz,1));right:6px;top:3px;bottom:auto;height:calc(34px * var(--oz,1));display:flex;align-items:center;white-space:normal;line-height:1.12;font-size:calc(14px * var(--fz,1))}
+.eq-precio .eq-av{position:absolute;left:calc(6px * var(--oz,1));top:50%;transform:translateY(-50%);width:calc(42px * var(--oz,1));height:calc(42px * var(--oz,1));z-index:4;box-shadow:0 0 0 2px #fff}
+.eq-precio .plist .pref{top:auto;height:calc(17px * var(--oz,1));bottom:3px}
+.eq-precio .plist .arow-f>span:last-child{white-space:normal}
 /* v0.59 · siglas de vendedores y BO en Equipo */
 .chip.chip-vd{font-weight:700;letter-spacing:.02em}
 .eq-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -2096,7 +2104,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.59 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.60 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -3830,7 +3838,10 @@ function campanaPrecio(selIn, refIn) {
     de referencia y flecha = gap. Vendedor/Zona/Cliente: mismos productos (precio comparable a igual mix);
     Producto: vs. su marca en la categoría; Marca/Categoría: precio por unidad vs. el total.
     El vendedor lo ve dentro de su cartera (ej. cada cliente vs. el promedio de su cartera). */
-function precioPromedioLista(dim, cfg = null) {
+let PPL = { arriba: 0, abajo: 0 };                       // v0.60: cuenta de la última lista, para el resumen de Equipo
+/** eq = lista de Equipo: vendedores con su cara, siempre con el impacto debajo. */
+function precioPromedioLista(dim, cfg = null, eq = false) {
+  PPL = { arriba: 0, abajo: 0 };
   // cfg (detalle de un elemento, ej. una zona): { base: filtro con el elemento, quitar: dimensión del elemento }
   //  · Cliente: cada cliente vs. el promedio del elemento (misma línea para todos).
   //  · Producto: el precio del producto en el elemento vs. el mismo producto en la empresa (o cartera).
@@ -3886,6 +3897,8 @@ function precioPromedioLista(dim, cfg = null) {
   const P = x => ((x - lo) / (hi - lo)) * 100;
   const reales = filas.filter(f => !f.otros).concat(ABIERTOS.has(idOtros) ? [] : medio);
   const arriba = reales.filter(f => f.gap > 0.0005).length, abajo = reales.filter(f => f.gap < -0.0005).length;
+  PPL = { arriba, abajo };
+  const sinDato = eq ? claves.filter(k => !filas.some(f => f.k === k)) : [];
   const nombre = k => dim === 'zona' ? zonaCorta(k) : dim === 'categoria' ? nomCat(k) : k;
   const colorFila = k => dim === 'marca' ? colorMarca(k) : dim === 'sku' ? colorMarca(k.split(' · ')[0]) : null;
   const detDim = dim;
@@ -3899,10 +3912,10 @@ function precioPromedioLista(dim, cfg = null) {
     const sobreFill = R <= W;                       // la línea cae sobre la barra (blanca) o sobre el fondo (negra)
     const flecha = Math.abs(f.gap) > 0.0005 ? `<span class="pgap-arrow ${pos ? 'pos' : 'neg'}" style="left:${g0.toFixed(2)}%;width:${Math.max(1.2, g1 - g0).toFixed(2)}%"></span>` : '';
     return `<li class="arow prow${f.otros ? ' otros' : ''}${enMedio ? ' medio' : ''}"><button class="arow-b" ${f.otros ? `data-tree="${idOtros}"` : `data-det-dim="${detDim}" data-det-key="${esc(f.k)}"`}>
-      <div class="prow-in"><div class="abar">${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%${col ? ';background:' + col : ''}">${col ? '' : '<i style="width:100%;background:var(--accent)"></i>'}${inner}</div>
+      <div class="prow-in"><div class="abar">${eq ? `<span class="avatar pic eq-av">${fotoHTML(usuarios().find(x => x.usuario === f.k && x.rol === 'vendedor') || { usuario: f.k })}</span>` : ''}${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%${col ? ';background:' + col : ''}">${col ? '' : '<i style="width:100%;background:var(--accent)"></i>'}${inner}</div>
         <span class="pref ${sobreFill ? 'claro' : 'oscuro'}" style="left:${R.toFixed(2)}%"></span>${flecha}</div>
         <div class="prow-num"><b>${esc(fmtMoneyFull(f.v))}</b><span class="${pos ? 'pos' : 'neg'}">${Math.abs(f.gap) < 0.0005 ? '0%' : fmtDelta(f.gap)}</span></div></div>
-      ${S.detalle || dim === 'cliente' || cfg ? `<div class="arow-f"><span>${dim === 'cliente' || cfg ? `Impacto <b class="${f.imp >= 0 ? 'pos' : 'neg'}">${esc(sgnMoney(f.imp))}</b> · ` : ''}${S.detalle ? `Promedio ref. ${esc(fmtMoneyFull(f.r))} · ` : ''}${NF0.format(f.otros ? f.n : f.c.n)} operaciones${S.detalle ? (f.c.porLinea ? ' · a igual mix de productos' : ' · precio por unidad') : ''}</span></div>` : ''}</button></li>`;
+      ${S.detalle || dim === 'cliente' || cfg || eq ? `<div class="arow-f"><span>${dim === 'cliente' || cfg || eq ? `Impacto <b class="${f.imp >= 0 ? 'pos' : 'neg'}">${esc(sgnMoney(f.imp))}</b> · ` : ''}${S.detalle ? `Promedio ref. ${esc(fmtMoneyFull(f.r))} · ` : ''}${NF0.format(f.otros ? f.n : f.c.n)} operaciones${S.detalle ? (f.c.porLinea ? ' · a igual mix de productos' : ' · precio por unidad') : ''}</span></div>` : ''}</button></li>`;
   }).join('');
   return `${tog ? `<div class="card-tools">${tog}</div>` : ''}
     ${cfg && promEl != null ? `<div class="pace-note" style="margin-bottom:6px"><i></i>Precio promedio de ${esc(txtFiltro(base))}: ${esc(fmtMoneyFull(promEl))} · ordenado de mayor impacto positivo a mayor impacto negativo</div>` : ''}
@@ -3910,9 +3923,10 @@ function precioPromedioLista(dim, cfg = null) {
     <ul class="alist plist${unico ? ' linea' : ''}"><li class="peje"><div class="peje-in">${(() => {
       const marcas = [[0, fmtMoney(lo), 'ini'], [P(mx), fmtMoney(mx), 'fin']];
       if (unico) marcas.push([P(filas[0].r), fmtMoney(filas[0].r), 'prom']);
-      return marcas.filter(([x, , t]) => t === 'prom' || !unico || Math.abs(x - P(filas[0].r)) > 20).map(([x, l, t]) => `<span class="pe-${t}" style="left:${x.toFixed(2)}%">${esc(l)}</span>`).join('');
+      return marcas.filter(([x, , t]) => t === 'prom' || !unico || Math.abs(x - P(filas[0].r)) > (eq ? 32 : 20)).map(([x, l, t]) => `<span class="pe-${t}" style="left:${x.toFixed(2)}%">${esc(l)}</span>`).join('');
     })()}</div><span></span></li>${rows}</ul>
-    <p class="map-nota" style="margin-top:8px">${otros ? 'Clientes ordenados por impacto en $ = (precio − promedio) × cantidad: arriba los 10 que más bajan el precio, en el medio "Otros" (tocalo para abrirlo) y abajo los 10 que más lo suben. ' : ''}${c0.porLinea ? 'Precio comparable: el precio de cada uno aplicado al mismo mix de productos que el promedio, así el gap es solo de precio.' : 'Precio promedio por unidad.'} El eje no arranca en $0 para que se vean las diferencias.</p>`;
+    ${sinDato.length ? `<p class="map-nota" style="margin-top:8px">Sin ventas comparables en el período: ${esc(sinDato.join(', '))}.</p>` : ''}
+    <p class="map-nota" style="margin-top:8px">${eq ? 'Impacto en $ = (precio − promedio) × cantidad. ' : ''}${otros ? 'Clientes ordenados por impacto en $ = (precio − promedio) × cantidad: arriba los 10 que más bajan el precio, en el medio "Otros" (tocalo para abrirlo) y abajo los 10 que más lo suben. ' : ''}${c0.porLinea ? 'Precio comparable: el precio de cada uno aplicado al mismo mix de productos que el promedio, así el gap es solo de precio.' : 'Precio promedio por unidad.'} El eje no arranca en $0 para que se vean las diferencias.</p>`;
 }
 function heroPrecioHTML(a, cal, e) {
   const c = campanaPrecio();
@@ -5103,7 +5117,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.59</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.60</p></div>`;
 }
 
 /* ============================================================================
@@ -5160,7 +5174,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.59</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.60</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5231,7 +5245,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.59</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.60</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5272,7 +5286,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.59${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.60${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5971,6 +5985,14 @@ function ringSVG(r, k, rb) {
 }
 function renderEquipo() {
   const el = $('#scr-equipo'), cal = calSel();
+  if (S.metric === 'precio') {                           // v0.60: barra contra el promedio, del precio más alto al más bajo
+    const lista = precioPromedioLista('vendedor', null, true), c = PPL;
+    el.innerHTML = `<h1 class="section-t">Equipo</h1><p class="section-s">Precio de cada vendedor vs. el promedio · ${esc(lblSel())}</p>
+      <div class="team-sum dos"><div><b>${c.arriba}</b><span class="pill st-good">${ico('check')}Sobre el promedio</span></div>
+      <div><b>${c.abajo}</b><span class="pill st-bad">${ico('down')}Bajo el promedio</span></div></div>
+      <div class="eq-precio" id="eqPrecio">${lista}</div>`;
+    return;
+  }
   const rows = filasDim('vendedor', S.f, cal).sort((x, y) => (ratioBO(y.e, y.a) ?? -1) - (ratioBO(x.e, x.a) ?? -1));
   // Mes en curso (Facturación / Cantidad): color según la proyección de cierre vs. objetivo
   const enCurso = S.metric !== 'precio' && !cal.closed && !cal.future && cal.elapsed > 0;
@@ -6044,7 +6066,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.59 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.60 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6357,7 +6379,7 @@ function sheetDetalle(dim, key, sub2) {
   const def = { vendedor: 'cliente', zona: 'cliente', cliente: 'sku', marca: 'sku', categoria: 'sku', sku: 'cliente' }[dim];
   sub2 = sub2 && opciones.includes(sub2) ? sub2 : (opciones.includes(def) ? def : opciones[0]);
   detState = { dim, key, sub2 };
-  const cal = calSel(), a = agg(SEL, f2);
+  const cal = calSel(), a = agg(SEL, f2), contraProm = esAcum() || S.tab === 'equipo';   // v0.60: desde Equipo, siempre contra el promedio
   const eF = evalua(a, cal, 'fact'), eU = evalua(a, cal, 'unid'), eP = evalua(a, cal, 'precio');
   const rows = sub2 ? filasDim(sub2, f2, cal) : [];
   const info = subInfo(dim, key);
@@ -6371,7 +6393,7 @@ function sheetDetalle(dim, key, sub2) {
     ${a.bU ? `<div class="preview"><span>Back order<br><b class="bo-t">+${fmtInt(a.bU)}</b></span><span style="text-align:right">Cantidad con BO<br><b>${fmtInt(a.rU + a.bU)}${a.oU ? ' · ' + fmtPct((a.rU + a.bU) / a.oU, 0) : ''}</b></span></div>` : ''}
     ${opciones.length ? `<div class="list-head"><div class="card-t" style="font-size:15px">Apertura por</div></div>
     <div class="seg scroll" id="subSeg" style="margin-bottom:12px">${opciones.map(k => `<button data-sub="${k}" aria-pressed="${k === sub2}">${DIMS_A[k]}</button>`).join('')}</div>
-    ${S.metric === 'precio' && esAcum() && ['sku', 'cliente'].includes(sub2) ? `<div id="detRows">${precioPromedioLista(sub2, { base: f2, quitar: ['zona', 'vendedor', 'cliente'].includes(dim) ? dim : null })}</div>`
+    ${S.metric === 'precio' && contraProm && ['sku', 'cliente'].includes(sub2) ? `<div id="detRows">${precioPromedioLista(sub2, { base: f2, quitar: ['zona', 'vendedor', 'cliente'].includes(dim) ? dim : null })}</div>`
       : S.metric === 'precio' && !esAcum() ? `<ul class="rows" id="detRows">${rows.map(r => rowHTML(sub2, r, cal)).join('')}</ul>` : `${notaObjDia()}${leyendaMarcas(sub2)}<ul class="alist" id="detRows">${listaBarras(sub2, rows, cal, f2)}</ul>`}` : ''}
     <div class="btns"><button class="btn btn-d" id="detFiltrar">${ico('sliders')} Ver el tablero filtrado</button></div>`;
   openSheet(key, [DIMS_A[dim], info, lblSel() + ' · ' + METRIC_NAME[S.metric]].filter(Boolean).join(' · '), body, sh => {
@@ -6696,7 +6718,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.59';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.60';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6760,7 +6782,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.59', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.60', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
