@@ -1885,8 +1885,14 @@ button.kpi:active{transform:scale(.98)}
 .link-btn .pt{width:7px;height:7px;border-radius:50%;background:#E8A33A}
 /* v0.63 · vendedores en la campana de precios */
 .vb-p{cursor:pointer;outline:none}
-.vb-p circle.c{fill:#F4F5F6;stroke-width:2.2}
-.vb-p.pos circle.c{stroke:#3BD17A}.vb-p.neg circle.c{stroke:#F0716A}.vb-p.igual circle.c{stroke:#B9BDC3}
+.vb-p circle.c{fill:#F4F5F6;stroke:#3B3E42;stroke-width:1.4}   /* halo del color del fondo: separa el punto de la curva */
+.vb-tools{display:flex;align-items:center;gap:6px;flex:none}
+.vb-foco{position:relative;z-index:1;display:inline-flex;align-items:center;gap:5px;height:calc(34px * var(--oz,1));padding:0 11px 0 9px;border-radius:999px;background:var(--hero-chip);color:var(--hero-ink);font-size:calc(13px * var(--fzg,1));font-weight:800;white-space:nowrap}
+.vb-foco::before{content:"";position:absolute;inset:-6px 0}
+.vb-foco svg{width:calc(16px * var(--oz,1));height:calc(16px * var(--oz,1));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.vb-foco[aria-pressed="true"]{background:rgba(95,168,211,.28);color:#9FD2F0}
+.hero-bell .hero-top{flex-wrap:wrap}.hero-bell .vb-tools{margin-left:auto}.hero-bell .hero-lbl{flex:1 1 calc(84px * var(--fzg,1));min-width:0;line-height:1.25}
+.vb-sw{padding:0 6px 0 11px;gap:6px}
 .vb-p text{font-weight:800;fill:#23262A;text-anchor:middle;pointer-events:none;letter-spacing:-.02em}
 .vb-p.off{opacity:.38}
 .vb-p.on circle.c,.vb-p:focus-visible circle.c{fill:#FFD98A}
@@ -2144,7 +2150,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.63 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.64 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -3946,7 +3952,10 @@ function precioPromedioLista(dim, cfg = null, eq = false) {
     <p class="map-nota" style="margin-top:8px">Precio promedio real = facturación ÷ m². A la derecha, los m² (en miles) y qué parte del total de la lista representan. Impacto en $ = (precio − promedio) × m². El eje no arranca en $0 para que se vean las diferencias.</p>`;
 }
 function heroPrecioHTML(a, cal, e) {
-  const c = campanaPrecio(), vb = c.vacio ? null : vendedoresCampana();
+  const c = campanaPrecio();
+  // v0.64 · Foco (aprobador): la campana se arma solo con las ventas filtradas y el 0% es su propio promedio. El % de arriba sigue siendo contra el nivel superior.
+  const fSel = filtroActual(), foco = !esVend() && S.vendFoco && Object.keys(fSel).length > 0, cg = foco ? campanaPrecio(fSel, { f: fSel, quitado: null }) : c;
+  const vb = cg.vacio ? null : vendedoresCampana();
   const dotCol = { good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', neu: 'var(--hero-muted)' }[e.estado.k];
   const mesRef = mesRefTxt(c.pRef);
   const refTxt = `${c.lblRef}${c.prev ? ' · ' + mesRef : ''}`;
@@ -3963,10 +3972,10 @@ function heroPrecioHTML(a, cal, e) {
   }
   const tog = segMini('pvs', S.precioVs, [['curso', 'Mes en curso'], ['prev', 'Mes anterior']], 'hero-seg');
   return `<div class="hero hero-bell">
-    <div class="hero-top"><span class="hero-lbl">Precio · ${esc(lblSel())}</span>${esVend() ? `<span class="hero-pill"><span class="dot" style="background:${dotCol}"></span>${esc(e.estado.t)}</span>` : `<button class="hero-bo vb-sw" data-act="vendbell" aria-pressed="${!!S.vendBell}" aria-label="Mostrar vendedores en la campana">Vendedores<i></i></button>`}</div>
+    <div class="hero-top"><span class="hero-lbl">Precio · ${esc(lblSel())}</span>${esVend() ? `<span class="hero-pill"><span class="dot" style="background:${dotCol}"></span>${esc(e.estado.t)}</span>` : `<span class="vb-tools"><button class="vb-foco" data-act="vendfoco" aria-pressed="${!!S.vendFoco}" title="Prendido: la campana muestra solo lo filtrado. Apagado: lo resalta sobre el total."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>Foco</button><button class="hero-bo vb-sw" data-act="vendbell" aria-pressed="${!!S.vendBell}" aria-label="Mostrar vendedores en la campana">Vendedores<i></i></button></span>`}</div>
     <div class="bell-tools">${tog}</div>
     <div class="bell-head"><div class="gauge-v">${big}</div><div class="gauge-s">${esc(sub)}</div></div>
-    ${c.vacio ? '' : campanaSVG(c, vb) + infoVendCampana(vb)}
+    ${cg.vacio ? (foco && !c.vacio ? '<p class="vb-hint">Muy pocas ventas en este filtro para dibujar la campana. Apagá Foco para verlo sobre el total.</p>' : '') : campanaSVG(cg, vb) + (foco ? `<p class="vb-hint">Foco: solo ${esc(cg.lblSel === 'Empresa' ? 'lo filtrado' : cg.lblSel)} · 0% = su promedio${cg.prev ? ' de ' + esc(mesRef) : ''}</p>` : '') + infoVendCampana(vb)}
     ${(() => { const pv = precioPrevMix(filtroActual()); return `<div class="hero-stats hero-stats6">
       <div><span>Precio prom.</span><b>${e.real == null ? '—' : fmtMoneyFull(e.real)}</b></div>
       <div><span>${esc(esRango() ? 'Período ant.' : perLabel(perAnterior(S.periodo)).mes)}</span><b>${pv.precio == null ? '—' : fmtMoneyFull(pv.precio)}</b></div>
@@ -3978,11 +3987,11 @@ function heroPrecioHTML(a, cal, e) {
   </div>`;
 }
 /** v0.63 · Vendedores en la campana (solo aprobador): precio promedio real de cada uno contra el del conjunto, igual que en Equipo.
-    El tamaño del punto son sus m². Respeta los filtros; si hay vendedores filtrados, el resto queda atenuado. */
+    Respeta los filtros. Con Foco, quedan solo los vendedores filtrados y el 0% es su promedio; sin Foco, el resto queda atenuado. */
 let VB_SEL = null;
 function vendedoresCampana() {
   if (esVend() || !S.vendBell) return null;
-  const f = filtroActual(), elegidos = f.vendedor; delete f.vendedor;
+  const f = filtroActual(), elegidos = S.vendFoco ? null : f.vendedor; if (!S.vendFoco) delete f.vendedor;
   const refPers = new Set(S.precioVs === 'prev' ? perSelPrev() : perSel()), cur = new Map(), ref = { f: 0, u: 0 };
   for (const v of DATA.ventas) {
     if (!ventaOK(v) || !ventaEnFiltro(v, f)) continue;
@@ -3996,17 +4005,17 @@ function vendedoresCampana() {
 /** Tarjeta con los datos del vendedor tocado. */
 function infoVendCampana(vb) {
   if (!vb) return '';
-  const p = vb.puntos.find(q => q.k === VB_SEL); if (!p) return '<p class="vb-hint">Tamaño = m² vendidos · tocá un punto para ver sus datos</p>';
+  const p = vb.puntos.find(q => q.k === VB_SEL); if (!p) return '<p class="vb-hint">Tocá un punto para ver sus datos</p>';
   const g = p.x - 1, ig = Math.abs(g) < 0.0005, l = vb.lbl === 'Empresa' ? 'la empresa' : vb.lbl;
   return `<div class="vb-info" role="status"><div><b>${esc(p.k)}</b>${esc(fmtMoneyFull(p.v))} · <em class="${ig ? '' : g > 0 ? 'pos' : 'neg'}">${ig ? '0%' : fmtDelta(g)}</em> vs. promedio de ${esc(l)} (${esc(fmtMoneyFull(vb.r))})<br>${esc(milesU(p.u))} m² · ${esc(mixTxt(p.mix))} del mix</div><button data-det-dim="vendedor" data-det-key="${esc(p.k)}">Ver ficha</button></div>`;
 }
-/** Puntos sobre la curva. La posición horizontal es exacta; si dos se tocan, el más chico se corre en vertical. */
+/** Puntos sobre la curva. Todos del mismo tamaño (v0.64). La posición horizontal es exacta; si dos se tocan, el de menos m² se corre en vertical. */
 function puntosVendSVG(vb, X, Yd, dens, W, T, H) {
-  const max = Math.max(...vb.puntos.map(p => p.u)), orden = vb.puntos.slice().sort((a, b) => b.u - a.u);
+  const orden = vb.puntos.slice().sort((a, b) => b.u - a.u);
   const ubicar = k => {
     const puestos = []; let choques = 0;
     orden.forEach(p => {
-      const r = (7.5 + 8.5 * Math.sqrt(p.u / max)) * k, x0 = X(p.x), x = Math.min(W - r - 1, Math.max(r + 1, x0)), fuera = x0 > W + 1 ? 1 : x0 < -1 ? -1 : 0;
+      const r = 11.5 * k, x0 = X(p.x), x = Math.min(W - r - 1, Math.max(r + 1, x0)), fuera = x0 > W + 1 ? 1 : x0 < -1 ? -1 : 0;
       const piso = T + H - r - 1, techo = T - 6 + r, y0 = Math.min(piso, Math.max(techo, Yd(dens(p.x)))), aire = y => Math.min(99, ...puestos.map(q => Math.hypot(q.x - x, q.y - y) - q.r - r));
       let y = null, mejor = [y0, -99];
       for (let d = 0; d <= H + T && y == null; d += 2) for (const c of [y0 + d, y0 - d]) { if (y != null || c > piso || c < techo) continue; const e = aire(c); if (e >= 1.5) y = c; else if (e > mejor[1]) mejor = [c, e]; }
@@ -4868,6 +4877,7 @@ const S = {
   evol: 'total',      // Evolución mensual: 'total' | 'categoria' | 'marca'
   fxVs: 'obj',        // Brecha: vs. 'obj' (objetivo) | 'prev' (mes anterior)
   rango: null,        // período de varios meses: { d, h, tipo, salto } (null = un mes)
+  vendFoco: true,     // Campana de Precio: solo lo filtrado (true) o resaltado sobre el total (false)
   apertura: null,     // Análisis · Precio · Categoría: orden de la apertura (null = por defecto)
   precioVs: 'curso',  // Campana de precios: referencia del 'curso' (mes actual) | 'prev' (mes anterior completo)
   bo: false,          // v0.37: back order sumado (botón BO del encabezado; arranca apagado, no se guarda)
@@ -5161,7 +5171,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.63</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.64</p></div>`;
 }
 
 /* ============================================================================
@@ -5218,7 +5228,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.63</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.64</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5289,7 +5299,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.63</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.64</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5330,7 +5340,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.63${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.64${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5445,7 +5455,7 @@ function render() {
   if (clave !== ultimaVista) { ultimaVista = clave; animarBarras($('#scr-' + t)); }
   guardarUI();
 }
-function guardarUI() { store.set(KEY_UI, JSON.stringify({ vendBell: !!S.vendBell, metric: S.metric, pf: S.pf, fz: S.fz, vcX: S.vcX, vcY: S.vcY, vcInv: !!S.vcInv, vcTot: S.vcTot !== false, vcDesde: S.vcDesde || null, vcHasta: S.vcHasta || null, dimA: S.dimA, orden: S.orden, sim: S.sim, vista: S.vista, detalle: S.detalle, agrup: S.agrup, evol: S.evol, fxVs: S.fxVs, precioVs: S.precioVs, apertura: S.apertura, apertDim: S.apertDim, aperturaUB: S.aperturaUB, ubUnir: S.ubUnir, ubCols: S.ubCols, ubColsV: 2, moneda: S.moneda, mixCli: S.mixCli, anDia: !!S.anDia, mapDia: S.mapDia !== false, evMix: S.evMix, evUnir: S.evUnir })); }
+function guardarUI() { store.set(KEY_UI, JSON.stringify({ vendBell: !!S.vendBell, vendFoco: !!S.vendFoco, metric: S.metric, pf: S.pf, fz: S.fz, vcX: S.vcX, vcY: S.vcY, vcInv: !!S.vcInv, vcTot: S.vcTot !== false, vcDesde: S.vcDesde || null, vcHasta: S.vcHasta || null, dimA: S.dimA, orden: S.orden, sim: S.sim, vista: S.vista, detalle: S.detalle, agrup: S.agrup, evol: S.evol, fxVs: S.fxVs, precioVs: S.precioVs, apertura: S.apertura, apertDim: S.apertDim, aperturaUB: S.aperturaUB, ubUnir: S.ubUnir, ubCols: S.ubCols, ubColsV: 2, moneda: S.moneda, mixCli: S.mixCli, anDia: !!S.anDia, mapDia: S.mapDia !== false, evMix: S.evMix, evUnir: S.evUnir })); }
 
 /** v0.35 · "Info al 30/09/26 15:05 | act. 15:07": hasta cuándo llega la información (hora en que se extrajo
     de Power BI / se guardó el Excel) y cuándo se publicó. Si la publicación es de otro día, muestra también la fecha. */
@@ -6112,7 +6122,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.63 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.64 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6677,6 +6687,7 @@ document.addEventListener('click', ev => {
     case 'verAperturaUB': S.verAperturaUB = !S.verAperturaUB; renderUB(); break;
     case 'ubreset': S.aperturaUB = null; S.ubUnir = null; UB_EST.clear(); render(); break;
     case 'tutorial': closeSheet(); setTimeout(() => TOUR.iniciar(true), 330); break;
+    case 'vendfoco': { S.vendFoco = !S.vendFoco; VB_SEL = null; const y = window.scrollY; render(); window.scrollTo({ top: y }); guardarUI(); break; }
     case 'vendbell': { S.vendBell = !S.vendBell; VB_SEL = null; const y = window.scrollY; render(); window.scrollTo({ top: y }); guardarUI(); break; }
     case 'bo': S.bo = !S.bo; { const y = window.scrollY; render(); window.scrollTo({ top: y }); }
       toast(!S.bo ? 'Back order oculto' : S.metric === 'unid' ? `Back order sumado · extraído ${boFechaTxt()}` : 'Back order activo: se suma en Cantidad (m²)'); if ($('#sheet .aj')) sheetAjustes(); break;
@@ -6767,7 +6778,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.63';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.64';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6831,7 +6842,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.63', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.64', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
@@ -7101,7 +7112,7 @@ const TOUR = (() => {
 
 (async function init() {
   controlApk();
-  try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; S.anDia = !!ui.anDia; S.vendBell = !!ui.vendBell; S.mapDia = ui.mapDia !== false; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.apertDim && typeof ui.apertDim === 'object' && !Array.isArray(ui.apertDim)) S.apertDim = ui.apertDim; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
+  try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; S.anDia = !!ui.anDia; S.vendBell = !!ui.vendBell; S.vendFoco = ui.vendFoco !== false; S.mapDia = ui.mapDia !== false; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.apertDim && typeof ui.apertDim === 'object' && !Array.isArray(ui.apertDim)) S.apertDim = ui.apertDim; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
 aplicarLetra();
   let d = null, origen = 'Demo';
   try {
