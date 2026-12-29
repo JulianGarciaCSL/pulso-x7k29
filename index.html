@@ -1857,6 +1857,32 @@ button.kpi:active{transform:scale(.98)}
 .eq-precio .eq-av{position:absolute;left:calc(6px * var(--oz,1));top:50%;transform:translateY(-50%);width:calc(42px * var(--oz,1));height:calc(42px * var(--oz,1));z-index:4;box-shadow:0 0 0 2px #fff}
 .eq-precio .plist .pref{top:auto;height:calc(17px * var(--oz,1));bottom:3px}
 .eq-precio .plist .arow-f>span:last-child{white-space:normal}
+/* v0.62 · Precio vs. promedio: precio dentro de la barra; a la derecha, m² y mix */
+.plist.px .prow-in,.plist.px>.peje:not(.arbol){grid-template-columns:minmax(0,1fr) calc(46px * var(--fz,1))}
+.plist.px .peje-wrap{grid-template-columns:minmax(0,1fr) calc(46px * var(--fz,1))}
+.plist.px .arow .abar{height:calc(46px * var(--fz,1))}
+.plist.px .arow .abar-n{top:calc(4px * var(--fz,1));bottom:auto;right:6px;height:auto;line-height:1.25;font-size:calc(13px * var(--fz,1))}
+.abar-p{position:absolute;left:12px;top:calc(20px * var(--fz,1));font-size:calc(10.5px * var(--fz,1));font-weight:700;line-height:1.25;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.abar-p em{font-style:normal;font-weight:800;margin-left:4px}
+.abar-p em.pos{color:var(--good-ink)}.abar-p em.neg{color:var(--bad-ink)}
+.abar-in .abar-p,.abar-in .abar-p em{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.plist.px .pref{top:auto;bottom:0;height:calc(13px * var(--oz,1))}
+.plist.px .pgap-arrow{bottom:calc(4px * var(--oz,1))}
+.plist.px .pref.claro{border-left-style:solid}.plist.px .pref.oscuro{border-left-style:solid}
+.plist.px .prow-num b{font-size:calc(12.5px * var(--fz,1))}
+.plist.px .prow-num span{color:var(--muted);font-weight:700}
+.pe-cab{align-self:end;text-align:right;font-size:calc(9.5px * var(--fz,1));font-weight:700;color:var(--muted);line-height:1.1;padding-bottom:3px;white-space:nowrap}
+.plist.px .arow .tree-t,.plist.px .arow .tree-sp{height:calc(46px * var(--fz,1))}
+.plist.px .sin-ref{list-style:none;font-size:calc(11.5px * var(--fz,1));color:var(--muted);font-weight:600}
+.plist.px .sin-ref.nv1{padding-left:40px}.plist.px .sin-ref.nv2{padding-left:52px}.plist.px .sin-ref.nv3{padding-left:64px}.plist.px .sin-ref.nv4{padding-left:76px}
+.eq-precio .plist.px .arow .abar{height:calc(58px * var(--fz,1))}
+.eq-precio .plist.px .arow .abar-n{top:calc(6px * var(--fz,1));left:calc(56px * var(--oz,1));height:auto;display:block;white-space:nowrap;line-height:1.25;font-size:calc(14px * var(--fz,1))}
+.eq-precio .abar-p{left:calc(56px * var(--oz,1));top:calc(24px * var(--fz,1));font-size:calc(11.5px * var(--fz,1))}
+.ap-n.fijo{padding-right:10px;font-size:calc(12.5px * var(--fz,1));font-weight:700}
+.plist.px .arow .abar-fill{opacity:1}.plist.px .arow .abar-fill>i{filter:none}
+.plist.px .peje.arbol .tree-sp{height:0}
+.vista-bar{flex-wrap:wrap}.vista-bar .vista-der{flex-wrap:nowrap;flex-direction:row;margin-left:auto}
+.link-btn .pt{width:7px;height:7px;border-radius:50%;background:#E8A33A}
 /* v0.59 · siglas de vendedores y BO en Equipo */
 .chip.chip-vd{font-weight:700;letter-spacing:.02em}
 .eq-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -2104,7 +2130,7 @@ body.tour-on .pwa-tip,body.tour-on .toast{display:none!important}
     <div class="intro-s">Cada metro suma. Tu avance, al día.</div>
   </div>
   <button class="intro-go" id="introGo">Ingresar <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <div class="intro-skip">v0.61 <span class="sep">|</span> Producido en ARG - Julián García</div>
+  <div class="intro-skip">v0.62 <span class="sep">|</span> Producido en ARG - Julián García</div>
 </div>
 
 <div class="app" id="app">
@@ -3839,94 +3865,71 @@ function campanaPrecio(selIn, refIn) {
     Producto: vs. su marca en la categoría; Marca/Categoría: precio por unidad vs. el total.
     El vendedor lo ve dentro de su cartera (ej. cada cliente vs. el promedio de su cartera). */
 let PPL = { arriba: 0, abajo: 0 };                       // v0.60: cuenta de la última lista, para el resumen de Equipo
-/** eq = lista de Equipo: vendedores con su cara, siempre con el impacto debajo. */
+/** v0.62 · m² en miles, para la columna de la derecha. */
+const milesU = u => { const x = u / 1000, a = Math.abs(x); return (a >= 100 ? NF0.format(x) : a >= 0.095 || !a ? NF1.format(x) : a >= 0.005 ? NF2.format(x) : '<0,01') + 'k'; };
+const mixTxt = m => m > 0 && m < 0.005 ? '<1%' : fmtPct(m, 0);
+/** Barra de precio contra un promedio: nombre y precio adentro, flecha con la diferencia y, a la derecha, m² y % del mix. P(x) = posición en el eje; R = la del promedio. */
+function barraPrecio({ nombre, v, gap, u, mix, W, R, col, av }) {
+  const pos = gap >= 0, g0 = Math.min(W, R), g1 = Math.max(W, R), igual = Math.abs(gap) < 0.0005;
+  const txt = `<span class="abar-n">${nombre}</span><span class="abar-p">${esc(fmtMoneyFull(v))}<em class="${igual ? '' : pos ? 'pos' : 'neg'}">${igual ? '0%' : fmtDelta(gap)}</em></span>`;
+  return `<div class="prow-in"><div class="abar">${av || ''}${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%${col ? ';background:' + col : ''}">${col ? '' : '<i style="width:100%;background:var(--accent)"></i>'}${W > 0.5 ? `<div class="abar-in" style="width:${(10000 / W).toFixed(2)}%">${txt}</div>` : ''}</div>
+        <span class="pref ${R <= W ? 'claro' : 'oscuro'}" style="left:${R.toFixed(2)}%"></span>${igual ? '' : `<span class="pgap-arrow ${pos ? 'pos' : 'neg'}" style="left:${g0.toFixed(2)}%;width:${Math.max(1.2, g1 - g0).toFixed(2)}%"></span>`}</div>
+        <div class="prow-num"><b>${esc(milesU(u))}</b><span>${esc(mixTxt(mix))}</span></div></div>`;
+}
+/** Eje de precios: máximo cerca del borde derecho y, con un único promedio, el promedio cerca del centro. */
+function ejePrecio(vals, r) {
+  const mn = Math.min(...vals), mx = Math.max(...vals);
+  let lo = Math.max(0, mn - Math.max((mx - mn) * 1.2, mx * 0.06));
+  if (r != null) lo = Math.max(0, Math.min(mn - (mx - mn) * 0.25, r - Math.max(mx - r, (mx - mn) * 0.2) * 1.25));
+  const hi = mx + ((mx - lo) || mx || 1) * 0.03, P = x => ((x - lo) / (hi - lo)) * 100;
+  const zt = (S.fz || 80) / 80;                          // con letra más grande, los rótulos necesitan más lugar
+  const marcas = [[0, fmtMoney(lo), 'ini'], [P(mx), fmtMoney(mx), 'fin']]; if (r != null) marcas.push([P(r), fmtMoney(r), 'prom']);
+  return { P, html: marcas.filter(([x, , t]) => t === 'prom' || r == null || (t === 'ini' ? P(r) > 32 * zt : Math.abs(x - P(r)) > 34 * zt)).map(([x, l, t]) => `<span class="pe-${t}" style="left:${x.toFixed(2)}%">${esc(l)}</span>`).join('') };
+}
+const PE_CAB = '<span class="pe-cab">m²<br>mix</span>';
+/** Lista simple de precios contra el promedio: Equipo (eq: cada vendedor, con su cara) y la ficha de un elemento (cfg: { base, quitar }).
+    v0.62: precio promedio real (facturación ÷ m²).
+    · Clientes y vendedores: contra el promedio del conjunto.
+    · Productos de una zona, vendedor o cliente (cfg.quitar): contra el mismo producto en la empresa. En el resto: contra su marca en la categoría. */
 function precioPromedioLista(dim, cfg = null, eq = false) {
   PPL = { arriba: 0, abajo: 0 };
-  // cfg (detalle de un elemento, ej. una zona): { base: filtro con el elemento, quitar: dimensión del elemento }
-  //  · Cliente: cada cliente vs. el promedio del elemento (misma línea para todos).
-  //  · Producto: el precio del producto en el elemento vs. el mismo producto en la empresa (o cartera).
-  //  · Orden: de mayor impacto positivo a mayor impacto negativo, sin agrupar "Otros".
   const base = cfg ? Object.fromEntries(Object.entries(cfg.base).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length))) : filtroActual();
-  if (dim === 'sku') { delete base.producto; } else delete base[dim];
-  let claves;
-  if (dim === 'sku') claves = [...aggPorDim(SEL, 'sku', cfg ? base : S.f).keys()];
-  else claves = cfg ? [...aggPorDim(SEL, dim, base).keys()] : opciones(dim);
-  claves = claves.filter(k => k && !['Sin asignar', 'Sin zona'].includes(k) && (cfg || dim === 'sku' || !S.f[dim] || enF(k, S.f[dim])));
-  const filas = claves.map(k => {
-    let sel, ref;
-    if (dim === 'sku') {
-      const [mk, pr] = k.split(' · ');
-      const v0 = DATA.ventas.find(x => x.marca === mk && x.producto === pr);
-      sel = { ...base, marca: mk, producto: pr };
-      if (cfg && cfg.quitar) { const fr = { ...base, marca: mk, producto: pr }; delete fr[cfg.quitar]; ref = { f: fr, quitado: cfg.quitar }; }
-      else ref = { f: { ...base, marca: mk, ...(v0 ? { categoria: v0.categoria } : {}) }, quitado: 'producto' };
-    } else { sel = { ...base, [dim]: k }; ref = { f: base, quitado: dim }; }
-    const c = campanaPrecio(sel, ref);
-    if (c.vacio || c.mio == null || !c.promRef) return null;
-    return { k, c, gap: c.mio - 1, r: c.promRef, v: c.promRef * c.mio, imp: c.su - c.sm, su: c.su, sm: c.sm, n: c.n };
-  }).filter(Boolean).sort((a, b) => cfg ? b.imp - a.imp : dim === 'cliente' ? a.imp - b.imp : b.gap - a.gap);
-  // Cliente: 10 de mayor impacto negativo (precio bajo), "Otros" y 10 de mayor impacto positivo (precio alto).
-  // Impacto en $ = (precio del cliente − promedio) × cantidad, a igual mix de productos.
-  let otros = null, medio = [], idOtros = 'oc»' + dim;
-  if (!cfg && dim === 'cliente' && filas.length > 21) {
-    const negs = filas.filter(f => f.imp < 0).slice(0, 10), poss = filas.filter(f => f.imp > 0).slice(-10);
-    const quedan = new Set([...negs, ...poss]);
-    medio = filas.filter(f => !quedan.has(f));
-    if (medio.length) {
-      const su = medio.reduce((t, f) => t + f.su, 0), sm = medio.reduce((t, f) => t + f.sm, 0), r0 = filas[0].r, gap = sm ? su / sm - 1 : 0;
-      otros = { k: '__otros', otros: true, cant: medio.length, gap, r: r0, v: r0 * (1 + gap), imp: su - sm, n: medio.reduce((t, f) => t + f.n, 0), c: filas[0].c };
-      const abierto = ABIERTOS.has(idOtros);
-      filas.splice(0, filas.length, ...negs, otros, ...(abierto ? medio : []), ...poss);
+  if (dim === 'sku') delete base.producto; else delete base[dim];
+  const prev = S.precioVs === 'prev', pRef = prev ? (esRango() ? lblPrev() : perAnterior(S.periodo)) : S.periodo;
+  const refPers = new Set(prev ? perSelPrev() : perSel());
+  const porSku = dim === 'sku', refF = { ...base }; if (porSku && cfg && cfg.quitar) delete refF[cfg.quitar];
+  const kRef = porSku ? (cfg && cfg.quitar ? skuDe : r => r.marca + '|' + (r.categoria || '')) : () => '*';
+  const cur = new Map(), ref = new Map(); let T = 0;
+  const sel = dim !== 'sku' && S.f[dim] != null && !cfg ? S.f[dim] : null;
+  for (const v of DATA.ventas) {
+    if (!ventaOK(v)) continue;
+    if (enSel(v._p) && ventaEnFiltro(v, base)) {
+      const k = valDim(v, dim); if (k && (sel == null || enF(k, sel))) { const a = cur.get(k) || { f: 0, u: 0, n: 0, r: kRef(v) }; a.f += fv(v); a.u += v.unidades; a.n++; cur.set(k, a); }
     }
+    if (refPers.has(v._p) && ventaEnFiltro(v, refF)) { const k = kRef(v), a = ref.get(k) || { f: 0, u: 0 }; a.f += fv(v); a.u += v.unidades; ref.set(k, a); }
   }
+  const filas = [];
+  cur.forEach((a, k) => { const rr = ref.get(a.r); if (!(a.u > 0) || !(a.f > 0)) return; T += a.u; if (!rr || !(rr.u > 0) || !(rr.f > 0)) return; const v = a.f / a.u, r = rr.f / rr.u; filas.push({ k, v, r, gap: v / r - 1, imp: (v - r) * a.u, u: a.u, n: a.n }); });
+  filas.sort((a, b) => eq ? b.gap - a.gap : b.imp - a.imp);
   const tog = cfg ? '' : segMini('pvs', S.precioVs, [['curso', 'Mes en curso'], ['prev', 'Mes anterior']]);
-  if (!filas.length) return `<div class="card-tools">${tog}</div><div class="card-s">Sin ventas comparables para este filtro.</div>`;
-  const c0 = filas[0].c, mesRef = mesRefTxt(c0.pRef);
+  if (!filas.length) return `<div class="card-tools">${tog}</div><div class="card-s">Sin ventas para comparar con este filtro.</div>`;
   const txtFiltro = f => { const t = etiquetaFiltro(f); return t === 'Empresa' ? 'la empresa' : t === 'Tu cartera' ? 'tu cartera' : t; };
-  const refTxt = dim === 'sku' ? (cfg && cfg.quitar ? (() => { const fr = { ...base }; delete fr[cfg.quitar]; return 'cada producto en ' + txtFiltro(fr); })() : 'su marca en la categoría') : txtFiltro(base);
-  // Promedio del elemento del detalle (ej. la zona): precio por unidad de todas sus ventas del período
-  let promEl = null;
-  if (cfg) { let F = 0, U = 0; const inc = v => S.sim || v.origen !== 'manual'; for (const v of DATA.ventas) if (enSel(v._p) && inc(v) && v.precio > 0 && ventaEnFiltro(v, base)) { F += fv(v); U += v.unidades; } promEl = U ? F / U : null; }
-  const unico = filas.every(f => Math.abs(f.r - filas[0].r) < 0.005);
-  // Escala en $ recortada para que se vean las diferencias; marca de corte al inicio de cada barra
-  const vals = filas.flatMap(f => [f.v, f.r]), mn = Math.min(...vals), mx = Math.max(...vals);
-  // Escala: el máximo cerca del borde derecho y, si hay un único promedio, el promedio cerca del centro
-  let lo = Math.max(0, mn - Math.max((mx - mn) * 1.2, mx * 0.06));
-  if (unico) { const r0 = filas[0].r; lo = Math.max(0, Math.min(mn - (mx - mn) * 0.25, r0 - Math.max(mx - r0, (mx - mn) * 0.2) * 1.25)); }
-  const hi = mx + (mx - lo) * 0.03;
-  const P = x => ((x - lo) / (hi - lo)) * 100;
-  const reales = filas.filter(f => !f.otros).concat(ABIERTOS.has(idOtros) ? [] : medio);
-  const arriba = reales.filter(f => f.gap > 0.0005).length, abajo = reales.filter(f => f.gap < -0.0005).length;
+  const unico = !porSku || filas.every(f => Math.abs(f.r - filas[0].r) < 0.005);
+  const refTxt = porSku ? (cfg && cfg.quitar ? 'cada producto en ' + txtFiltro(refF) : 'su marca en la categoría') : txtFiltro(base);
+  const eje = ejePrecio(filas.flatMap(f => [f.v, f.r]), unico ? filas[0].r : null), P = eje.P;
+  const arriba = filas.filter(f => f.gap > 0.0005).length, abajo = filas.filter(f => f.gap < -0.0005).length;
   PPL = { arriba, abajo };
-  const sinDato = eq ? claves.filter(k => !filas.some(f => f.k === k)) : [];
-  const nombre = k => dim === 'zona' ? zonaCorta(k) : dim === 'categoria' ? nomCat(k) : k;
-  const colorFila = k => dim === 'marca' ? colorMarca(k) : dim === 'sku' ? colorMarca(k.split(' · ')[0]) : null;
-  const detDim = dim;
-  const rows = filas.map(f => {
-    const W = P(f.v), R = P(f.r), pos = f.gap >= 0;
-    const col = f.otros ? '#9AA0A8' : colorFila(f.k);
-    const abiertoO = f.otros && ABIERTOS.has(idOtros), enMedio = !f.otros && medio.includes(f);
-    const txt = `<span class="abar-n">${f.otros ? `${abiertoO ? '▼' : '▶'} Otros ${f.cant} clientes` : esc(nombre(f.k))}</span>`;
-    const inner = W > 0.5 ? `<div class="abar-in" style="width:${(10000 / W).toFixed(2)}%">${txt}</div>` : '';
-    const g0 = Math.min(W, R), g1 = Math.max(W, R);
-    const sobreFill = R <= W;                       // la línea cae sobre la barra (blanca) o sobre el fondo (negra)
-    const flecha = Math.abs(f.gap) > 0.0005 ? `<span class="pgap-arrow ${pos ? 'pos' : 'neg'}" style="left:${g0.toFixed(2)}%;width:${Math.max(1.2, g1 - g0).toFixed(2)}%"></span>` : '';
-    return `<li class="arow prow${f.otros ? ' otros' : ''}${enMedio ? ' medio' : ''}"><button class="arow-b" ${f.otros ? `data-tree="${idOtros}"` : `data-det-dim="${detDim}" data-det-key="${esc(f.k)}"`}>
-      <div class="prow-in"><div class="abar">${eq ? `<span class="avatar pic eq-av">${fotoHTML(usuarios().find(x => x.usuario === f.k && x.rol === 'vendedor') || { usuario: f.k })}</span>` : ''}${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%${col ? ';background:' + col : ''}">${col ? '' : '<i style="width:100%;background:var(--accent)"></i>'}${inner}</div>
-        <span class="pref ${sobreFill ? 'claro' : 'oscuro'}" style="left:${R.toFixed(2)}%"></span>${flecha}</div>
-        <div class="prow-num"><b>${esc(fmtMoneyFull(f.v))}</b><span class="${pos ? 'pos' : 'neg'}">${Math.abs(f.gap) < 0.0005 ? '0%' : fmtDelta(f.gap)}</span></div></div>
-      ${S.detalle || dim === 'cliente' || cfg || eq ? `<div class="arow-f"><span>${dim === 'cliente' || cfg || eq ? `Impacto <b class="${f.imp >= 0 ? 'pos' : 'neg'}">${esc(sgnMoney(f.imp))}</b> · ` : ''}${S.detalle ? `Promedio ref. ${esc(fmtMoneyFull(f.r))} · ` : ''}${NF0.format(f.otros ? f.n : f.c.n)} operaciones${S.detalle ? (f.c.porLinea ? ' · a igual mix de productos' : ' · precio por unidad') : ''}</span></div>` : ''}</button></li>`;
-  }).join('');
+  const sinDato = eq ? opciones(dim).filter(k => k && k !== 'Sin asignar' && (sel == null || enF(k, sel)) && !filas.some(f => f.k === k)) : [];
+  const propio = cfg && (prev || !unico) ? (() => { const f = [...cur.values()].reduce((t, a) => [t[0] + a.f, t[1] + a.u], [0, 0]); return f[1] > 0 ? f[0] / f[1] : null; })() : null;
+  const rows = filas.map(f => `<li class="arow prow"><button class="arow-b" data-det-dim="${dim}" data-det-key="${esc(f.k)}">
+      ${barraPrecio({ nombre: esc(f.k), v: f.v, gap: f.gap, u: f.u, mix: f.u / T, W: P(f.v), R: P(f.r), col: porSku ? colorMarca(f.k.split(' · ')[0]) : null, av: eq ? `<span class="avatar pic eq-av">${fotoHTML(usuarios().find(x => x.usuario === f.k && x.rol === 'vendedor') || { usuario: f.k })}</span>` : '' })}
+      <div class="arow-f"><span>Impacto <b class="${f.imp >= 0 ? 'pos' : 'neg'}">${esc(sgnMoney(f.imp))}</b> · ${NF0.format(f.n)} operaciones${S.detalle && !unico ? ` · promedio ${esc(fmtMoneyFull(f.r))}` : ''}</span></div></button></li>`).join('');
   return `${tog ? `<div class="card-tools">${tog}</div>` : ''}
-    ${cfg && promEl != null ? `<div class="pace-note" style="margin-bottom:6px"><i></i>Precio promedio de ${esc(txtFiltro(base))}: ${esc(fmtMoneyFull(promEl))} · ordenado de mayor impacto positivo a mayor impacto negativo</div>` : ''}
-    <div class="pace-note" style="margin-bottom:10px"><i class="dot-line"></i>${unico ? `Promedio de ${esc(refTxt)} ${esc(fmtMoneyFull(filas[0].r))}` : `Promedio de ${esc(refTxt)}`}${c0.prev ? ' · ' + esc(mesRef) : ''} · ${arriba} por encima · ${abajo} por debajo</div>
-    <ul class="alist plist${unico ? ' linea' : ''}"><li class="peje"><div class="peje-in">${(() => {
-      const marcas = [[0, fmtMoney(lo), 'ini'], [P(mx), fmtMoney(mx), 'fin']];
-      if (unico) marcas.push([P(filas[0].r), fmtMoney(filas[0].r), 'prom']);
-      return marcas.filter(([x, , t]) => t === 'prom' || !unico || Math.abs(x - P(filas[0].r)) > (eq ? 32 : 20)).map(([x, l, t]) => `<span class="pe-${t}" style="left:${x.toFixed(2)}%">${esc(l)}</span>`).join('');
-    })()}</div><span></span></li>${rows}</ul>
+    ${propio != null ? `<div class="pace-note" style="margin-bottom:6px"><i></i>Precio promedio de ${esc(txtFiltro(base))}: ${esc(fmtMoneyFull(propio))}</div>` : ''}
+    <div class="pace-note" style="margin-bottom:10px"><i class="dot-line"></i>${unico ? `Promedio de ${esc(refTxt)} ${esc(fmtMoneyFull(filas[0].r))}` : `Promedio de ${esc(refTxt)}`}${prev ? ' · ' + esc(mesRefTxt(pRef)) : ''} · ${arriba} por encima · ${abajo} por debajo</div>
+    <ul class="alist plist px${unico ? ' linea' : ''}"><li class="peje"><div class="peje-in">${eje.html}</div>${PE_CAB}</li>${rows}</ul>
     ${sinDato.length ? `<p class="map-nota" style="margin-top:8px">Sin ventas comparables en el período: ${esc(sinDato.join(', '))}.</p>` : ''}
-    <p class="map-nota" style="margin-top:8px">${eq ? 'Impacto en $ = (precio − promedio) × cantidad. ' : ''}${otros ? 'Clientes ordenados por impacto en $ = (precio − promedio) × cantidad: arriba los 10 que más bajan el precio, en el medio "Otros" (tocalo para abrirlo) y abajo los 10 que más lo suben. ' : ''}${c0.porLinea ? 'Precio comparable: el precio de cada uno aplicado al mismo mix de productos que el promedio, así el gap es solo de precio.' : 'Precio promedio por unidad.'} El eje no arranca en $0 para que se vean las diferencias.</p>`;
+    <p class="map-nota" style="margin-top:8px">Precio promedio real = facturación ÷ m². A la derecha, los m² (en miles) y qué parte del total de la lista representan. Impacto en $ = (precio − promedio) × m². El eje no arranca en $0 para que se vean las diferencias.</p>`;
 }
 function heroPrecioHTML(a, cal, e) {
   const c = campanaPrecio();
@@ -3991,158 +3994,126 @@ function campanaSVG(c) {
   [lo, (lo + 1) / 2, 1, (hi + 1) / 2, hi].forEach(v => s += `<text x="${Math.min(W - 2, Math.max(2, X(v))).toFixed(1)}" y="${T + H + 15}" text-anchor="${v === lo ? 'start' : v === hi ? 'end' : 'middle'}" class="bell-ax">${Math.abs(v - 1) < 1e-9 ? '0%' : fmtDelta(v - 1, 0)}</text>`);
   return s + '</svg>';
 }
-/* ---------- Precio "Vs. promedio" en la solapa Categoría: árbol configurable ----------
-   Apertura por defecto Categoría ▶ Marca ▶ Producto ▶ Vendedor ▶ Cliente; el orden se arma nivel
-   por nivel (S.apertura). Cada nodo se mide contra el promedio de su nivel superior:
-   - Categoría / Marca / Producto: precio por unidad.
-   - Vendedor / Cliente / Zona: mismos productos (precio comparable a igual mix de líneas).
-   En Vendedor y Cliente se muestran los 3 de mayor impacto negativo, "Otros" y los 3 de mayor impacto positivo. */
+/* ---------- Precio "Vs. promedio": árbol por niveles (v0.62: en todas las dimensiones) ----------
+   El primer nivel es la dimensión elegida; los de adentro se arman con "Apertura" y cada dimensión recuerda el suyo
+   (S.apertura para Categoría, S.apertDim para el resto). Precio promedio real (facturación ÷ m²) en todos los niveles,
+   contra el promedio de su nivel superior; el % del mix es sobre los m² de esa misma apertura.
+   Con muchos clientes o vendedores se muestran los de mayor impacto negativo, "Otros" y los de mayor impacto positivo. */
 const APERT_DEF = ['categoria', 'marca', 'producto', 'calidad', 'vendedor', 'cliente'];
+const APERT_MIX = ['categoria', 'marca', 'producto', 'calidad'];
+const APERT_DENTRO = { marca: ['categoria', 'producto', 'calidad'], sku: ['calidad', 'cliente'], cliente: APERT_MIX, zona: APERT_MIX, vendedor: APERT_MIX };
 const APERT_DIMS = { categoria: 'Categoría', marca: 'Marca', producto: 'Producto', calidad: 'Calidad', vendedor: 'Vendedor', zona: 'Zona', cliente: 'Cliente' };
 const GEO = new Set(['vendedor', 'zona', 'cliente']);
-function aperturaActual() {
-  let a = Array.isArray(S.apertura) && S.apertura.length ? S.apertura.filter(d => APERT_DIMS[d]) : APERT_DEF.slice();
-  if (esVend()) a = a.filter(d => d !== 'vendedor');
-  if (!(IDX.valores.calidad || []).length) a = a.filter(d => d !== 'calidad');
-  return a;
+/** Dimensiones que se pueden usar en la apertura de la dimensión elegida. */
+const apertOK = (d, dim) => !!APERT_DIMS[d] && !(esVend() && d === 'vendedor') && !(d === 'calidad' && !(IDX.valores.calidad || []).length) && (dim === 'categoria' || (d !== dim && !(dim === 'sku' && (d === 'marca' || d === 'producto'))));
+function aperturaDef(dim) { return dim === 'categoria' ? APERT_DEF.filter(d => apertOK(d, dim)) : [dim, ...APERT_DENTRO[dim].filter(d => apertOK(d, dim))]; }
+function aperturaActual(dim = S.dimA) {
+  if (dim === 'categoria') return Array.isArray(S.apertura) && S.apertura.length ? S.apertura.filter(d => apertOK(d, dim)) : aperturaDef(dim);
+  const g = S.apertDim && S.apertDim[dim];
+  return Array.isArray(g) ? [dim, ...g.filter(d => apertOK(d, dim))] : aperturaDef(dim);
 }
 /** ¿El orden de la apertura difiere del predeterminado? */
-function aperturaPersonalizada() {
-  return aperturaActual().join() !== APERT_DEF.filter(d => !(esVend() && d === 'vendedor') && !(d === 'calidad' && !(IDX.valores.calidad || []).length)).join();
-}
+function aperturaPersonalizada() { return aperturaActual().join() !== aperturaDef(S.dimA).join(); }
 function selectorApertura() {
-  const a = aperturaActual(), dims = Object.keys(APERT_DIMS).filter(d => !(esVend() && d === 'vendedor') && !(d === 'calidad' && !(IDX.valores.calidad || []).length));
-  const sel = [];
-  for (let i = 0; i <= Math.min(a.length, dims.length - 1); i++) {
+  const dim = S.dimA, a = aperturaActual(), fijo = dim !== 'categoria', dims = Object.keys(APERT_DIMS).filter(d => apertOK(d, dim)), total = dims.length + (fijo ? 1 : 0);
+  const sel = fijo ? [`<span class="ap-n fijo"><span>1</span>${DIMS_A[dim]}</span>`] : [];
+  for (let i = fijo ? 1 : 0; i <= Math.min(a.length, total - 1); i++) {
     const usados = new Set(a.slice(0, i)), val = a[i] || '';
     const ops = dims.filter(d => !usados.has(d));
     sel.push(`<label class="ap-n"><span>${i + 1}</span><select data-nivel="${i}" aria-label="Nivel ${i + 1}">${i ? '<option value="">—</option>' : ''}${ops.map(d => `<option value="${d}"${d === val ? ' selected' : ''}>${APERT_DIMS[d]}</option>`).join('')}</select></label>`);
     if (!val) break;
   }
-  const esDef = a.join() === APERT_DEF.filter(d => !(esVend() && d === 'vendedor') && !(d === 'calidad' && !(IDX.valores.calidad || []).length)).join();
-  return `<div class="apertura"><span class="ap-t">Apertura</span>${sel.join('<span class="ap-sep">▶</span>')}${esDef ? '' : '<button class="link-btn ap-reset" data-act="apreset">Restablecer</button>'}</div>`;
+  return `<div class="apertura"><span class="ap-t">Apertura</span>${sel.join('<span class="ap-sep">▶</span>')}${aperturaPersonalizada() ? '<button class="link-btn ap-reset" data-act="apreset">Restablecer</button>' : ''}</div>`;
 }
 document.addEventListener('change', ev => {
   const t = ev.target;
   if (!t.matches || !t.matches('select[data-nivel]')) return;
-  const i = +t.dataset.nivel, v = t.value;
+  const i = +t.dataset.nivel, v = t.value, dim = S.dimA;
   let a = aperturaActual().slice();
   if (!v) a = a.slice(0, i);
   else { const j = a.indexOf(v), viejo = a[i]; if (j > i) a[j] = viejo; a[i] = v; a = a.filter(Boolean); }   // intercambia posiciones
   if (!a.length) a = [v || 'categoria'];
-  S.apertura = a; ABIERTOS.clear(); render();
+  if (dim === 'categoria') S.apertura = a; else S.apertDim = { ...(S.apertDim || {}), [dim]: a.slice(1) };
+  ABIERTOS.clear(); render();
 });
 function precioArbol() {
-  const niveles = aperturaActual();
+  const dim = S.dimA, niveles = aperturaActual(), porCat = dim === 'categoria';
   const base = filtroActual();
-  // Filas visibles: todos los filtros. Promedios de referencia: sin los filtros de las dimensiones del árbol,
-  // así un elemento filtrado se sigue midiendo contra su nivel superior real.
-  const baseRef = { ...base }; niveles.forEach(d => { if (!(esVend() && d === 'vendedor')) delete baseRef[d]; });
+  // Filas visibles: todos los filtros. Promedios de referencia: sin el filtro de la dimensión elegida (en Categoría, sin los
+  // de todo el árbol), así un elemento filtrado se sigue midiendo contra su nivel superior real.
+  const baseRef = { ...base }; (porCat ? niveles : dim === 'sku' ? ['producto'] : [dim]).forEach(d => { if (!(esVend() && d === 'vendedor')) delete baseRef[d]; });
   const prev = S.precioVs === 'prev', pRef = prev ? (esRango() ? lblPrev() : perAnterior(S.periodo)) : S.periodo;
   const refPers = new Set(prev ? perSelPrev() : perSel());
-  const incluye = v => S.sim || v.origen !== 'manual';
-  const nodo = () => ({ f: 0, u: 0, n: 0, h: new Map(), lin: new Map(), su: 0, sm: 0 });
-  // Referencia: promedios por nodo y por línea
-  const ref = nodo();
+  const nodo = () => ({ f: 0, u: 0, n: 0, h: new Map() });
+  const cargar = (raiz, v) => { const F = fv(v), sumar = x => { x.f += F; x.u += v.unidades; x.n++; }; let n = raiz; sumar(n); for (const d of niveles) { const k = valDim(v, d) || '—'; let x = n.h.get(k); if (!x) n.h.set(k, x = nodo()); sumar(x); n = x; } };
+  const ref = nodo(), cur = nodo();
   for (const v of DATA.ventas) {
-    if (!refPers.has(v._p) || !incluye(v) || !(v.precio > 0) || !ventaEnFiltro(v, baseRef)) continue;
-    const F = fv(v), kl = kLinea(v);
-    let n = ref;
-    const sumar = x => { x.f += F; x.u += v.unidades; x.n++; const l = x.lin.get(kl) || { f: 0, u: 0 }; l.f += F; l.u += v.unidades; x.lin.set(kl, l); };
-    sumar(n);
-    for (const d of niveles) { const k = v[d] || '—'; let x = n.h.get(k); if (!x) n.h.set(k, x = nodo()); sumar(x); n = x; }
-  }
-  // Actual: valores por nodo; para dimensiones geográficas, además el precio a igual mix vs. el padre de referencia
-  const cur = nodo();
-  for (const v of DATA.ventas) {
-    if (!enSel(v._p) || !incluye(v) || !(v.precio > 0) || !ventaEnFiltro(v, base)) continue;
-    const F = fv(v), kl = kLinea(v);
-    let n = cur, rp = ref; n.f += F; n.u += v.unidades; n.n++;
-    for (const d of niveles) {
-      const k = v[d] || '—'; let x = n.h.get(k); if (!x) n.h.set(k, x = nodo());
-      x.f += F; x.u += v.unidades; x.n++;
-      if (GEO.has(d) && rp) { const l = rp.lin.get(kl); if (l && l.u) { x.su += F; x.sm += v.unidades * l.f / l.u; } }
-      n = x; rp = rp ? rp.h.get(k) : null;
-    }
+    if (!ventaOK(v)) continue;
+    if (refPers.has(v._p) && ventaEnFiltro(v, baseRef)) cargar(ref, v);
+    if (enSel(v._p) && ventaEnFiltro(v, base)) cargar(cur, v);
   }
   const tog = segMini('pvs', S.precioVs, [['curso', 'Mes en curso'], ['prev', 'Mes anterior']]);
   const cab = `<div class="card-tools">${tog}</div>${S.verApertura ? selectorApertura() : ''}`;
-  if (!cur.u) return cab + '<div class="card-s">Sin ventas para este filtro.</div>';
+  if (!(cur.u > 0)) return cab + '<div class="card-s">Sin ventas para este filtro.</div>';
   const refNodo = ruta => { let n = ref; for (const k of ruta) { n = n && n.h.get(k); } return n; };
   const nomVal = (d, k) => d === 'categoria' ? nomCat(k) : d === 'zona' ? zonaCorta(k) : k;
-  const etiquetaPadre = ruta => ruta.length ? ruta.map((k, i) => nomVal(niveles[i], k)).join(' · ')
-    : (() => { const t = etiquetaFiltro(baseRef); return t === 'Empresa' ? 'la empresa' : t === 'Tu cartera' ? 'tu cartera' : t; })();
   const html = [];
   const fila = (x, d, nivel, ruta, marca, ind, P, R, extra = {}) => {
     const ruta2 = ruta.concat(x.k), id = 'p»' + ruta2.join('»'), hoja = nivel === niveles.length - 1 || extra.otros;
     const abierto = extra.otros ? ABIERTOS.has(extra.otros) : !hoja && ABIERTOS.has(id);
-    const mk = d === 'marca' ? x.k : marca;
-    const col = extra.otros ? '#9AA0A8' : mk ? colorMarca(mk) : null;
-    const W = P(x.v), pos = x.gap >= 0, g0 = Math.min(W, R), g1 = Math.max(W, R);
-    const nombre = extra.otros ? `Otros ${x.cant} ${d === 'cliente' ? 'clientes' : 'vendedores'}` : nomVal(d, x.k);
-    const txt = `<span class="abar-n">${esc(nombre)}</span>`;
-    const inner = W > 0.5 ? `<div class="abar-in" style="width:${(10000 / W).toFixed(2)}%">${txt}</div>` : '';
-    const idTog = extra.otros || id;
-    const tog2 = (hoja && !extra.otros) ? '<span class="tree-sp"></span>' : `<button class="tree-t" data-tree="${esc(idTog)}" aria-expanded="${abierto}">${abierto ? '▼' : '▶'}</button>`;
+    const mk = d === 'marca' ? x.k : d === 'sku' ? x.k.split(' · ')[0] : marca;
+    const nombre = extra.otros ? `Otros ${x.cant} ${DIM_PLURAL[d]}` : nomVal(d, x.k), idTog = extra.otros || id;
+    const flecha = hoja && !extra.otros ? '<span class="tree-sp"></span>' : `<button class="tree-t" data-tree="${esc(idTog)}" aria-expanded="${abierto}" aria-label="${abierto ? 'Cerrar' : 'Abrir'} ${esc(nombre)}">${abierto ? '▼' : '▶'}</button>`;
+    // Flecha: despliega. Barra: en la dimensión elegida abre la ficha (en Categoría y en los niveles de adentro, despliega)
     let det = '';
     if (extra.otros) det = ` data-tree="${esc(idTog)}"`;
+    else if (!nivel && !porCat) det = ` data-det-dim="${d}" data-det-key="${esc(x.k)}"`;
     else if (hoja) det = d === 'producto' && mk ? ` data-det-dim="sku" data-det-key="${esc(mk + ' · ' + x.k)}"` : d !== 'producto' && d !== 'calidad' ? ` data-det-dim="${d}" data-det-key="${esc(x.k)}"` : '';
     else det = ` data-tree="${esc(id)}"`;
-    html.push(`<li class="arow prow${ind}${extra.otros ? ' otros' : ''}">${tog2}<button class="arow-b"${det}>
-      <div class="prow-in"><div class="abar">${txt}<div class="abar-fill" style="width:${W.toFixed(2)}%${col ? ';background:' + col : ''}">${col ? '' : '<i style="width:100%;background:var(--accent)"></i>'}${inner}</div>
-        <span class="pref ${R <= W ? 'claro' : 'oscuro'}" style="left:${R.toFixed(2)}%"></span>${Math.abs(x.gap) > 0.0005 ? `<span class="pgap-arrow ${pos ? 'pos' : 'neg'}" style="left:${g0.toFixed(2)}%;width:${Math.max(1.2, g1 - g0).toFixed(2)}%"></span>` : ''}</div>
-        <div class="prow-num"><b>${esc(fmtMoneyFull(x.v))}</b><span class="${pos ? 'pos' : 'neg'}">${Math.abs(x.gap) < 0.0005 ? '0%' : fmtDelta(x.gap)}</span></div></div>
-      ${S.detalle ? `<div class="arow-f"><span>Impacto ${esc(sgnMoney(x.imp))} · ${NF0.format(x.n)} operaciones${x.geo ? ' · a igual mix de productos' : ''}</span></div>` : ''}</button></li>`);
+    html.push(`<li class="arow prow${ind}${extra.otros ? ' otros' : ''}">${flecha}<button class="arow-b"${det}>
+      ${barraPrecio({ nombre: esc(nombre), v: x.v, gap: x.gap, u: x.u, mix: x.mix, W: P(x.v), R, col: extra.otros ? '#9AA0A8' : mk ? colorMarca(mk) : null })}
+      ${S.detalle || (!nivel && d === 'cliente') ? `<div class="arow-f"><span>Impacto <b class="${x.imp >= 0 ? 'pos' : 'neg'}">${esc(sgnMoney(x.imp))}</b> · ${NF0.format(x.n)} operaciones</span></div>` : ''}</button></li>`);
     return { id, abierto, hoja, mk, ruta2 };
   };
   const grupo = (nodoCur, ruta, nivel, marca, entra) => {
-    const d = niveles[nivel], rn = refNodo(ruta);
-    if (!rn || !rn.u) return;
-    const r = rn.f / rn.u, geo = GEO.has(d);
-    let hijos = [...nodoCur.h.entries()].filter(([, h]) => h.u > 0).map(([k, h]) => {
-      let v, imp;
-      if (geo) { if (!h.sm) return null; v = r * h.su / h.sm; imp = h.su - h.sm; }
-      else { v = h.f / h.u; imp = (v - r) * h.u; }
-      return { k, h, v, gap: v / r - 1, imp, n: h.n, geo, su: h.su, sm: h.sm, u: h.u, f: h.f };
-    }).filter(Boolean).sort((a, b) => a.imp - b.imp);
+    const d = niveles[nivel], rn = refNodo(ruta), ind = ` nv${Math.min(nivel, 4)}${entra ? ' entra' : ''}`;
+    if (!rn || !(rn.u > 0) || !(rn.f > 0)) { html.push(`<li class="sin-ref${ind}">Sin ventas en ${esc(mesRefTxt(pRef))} para comparar.</li>`); return; }
+    const r = rn.f / rn.u;
+    let hijos = [...nodoCur.h.entries()].filter(([, h]) => h.u > 0 && h.f > 0).map(([k, h]) => { const v = h.f / h.u; return { k, h, v, gap: v / r - 1, imp: (v - r) * h.u, n: h.n, u: h.u, f: h.f }; });
     if (!hijos.length) return;
-    // Vendedor / Cliente: 3 más negativos, Otros, 3 más positivos
-    let medio = [];
-    if (geo && hijos.length > 7) {
-      const negs = hijos.filter(x => x.imp < 0).slice(0, 3), poss = hijos.filter(x => x.imp > 0).slice(-3);
-      const quedan = new Set([...negs, ...poss]);
+    const T = hijos.reduce((t, x) => t + x.u, 0); hijos.forEach(x => { x.mix = x.u / T; });
+    hijos.sort(!nivel && !porCat && d !== 'cliente' ? (a, b) => b.gap - a.gap : (a, b) => a.imp - b.imp);
+    // Muchos clientes o vendedores: los de mayor impacto negativo, "Otros" y los de mayor impacto positivo
+    const tope = nivel ? 3 : 10, corta = nivel || porCat ? GEO.has(d) && hijos.length > 7 : d === 'cliente' && hijos.length > 21;
+    let medio = [], otros = null;
+    if (corta) {
+      const nT = nivel ? tope : porCat ? 3 : tope, negs = hijos.filter(x => x.imp < 0).slice(0, nT), poss = hijos.filter(x => x.imp > 0).slice(-nT), quedan = new Set([...negs, ...poss]);
       medio = hijos.filter(x => !quedan.has(x));
-      hijos = [...negs, '__otros', ...poss];
+      if (medio.length > 1) {
+        const s = medio.reduce((t, x) => ({ f: t.f + x.f, u: t.u + x.u, n: t.n + x.n }), { f: 0, u: 0, n: 0 }), v = s.f / s.u;
+        otros = { k: '__otros', v, gap: v / r - 1, imp: (v - r) * s.u, n: s.n, u: s.u, mix: s.u / T, cant: medio.length };
+        hijos = [...negs, '__otros', ...poss];
+      }
     }
-    let otros = null;
-    if (medio.length) {
-      const su = medio.reduce((t, x) => t + x.su, 0), sm = medio.reduce((t, x) => t + x.sm, 0);
-      const v = sm ? r * su / sm : r;
-      otros = { k: '__otros', v, gap: v / r - 1, imp: su - sm, n: medio.reduce((t, x) => t + x.n, 0), geo, cant: medio.length };
-    }
-    const visibles = hijos.map(x => x === '__otros' ? otros : x).concat(ABIERTOS.has('o»' + ruta.join('»') + '»' + d) ? medio : []);
-    const vals = visibles.map(x => x.v).concat(r), mn = Math.min(...vals), mx = Math.max(...vals);
-    const lo = Math.max(0, Math.min(mn - (mx - mn) * 0.25, r - Math.max(mx - r, (mx - mn) * 0.2) * 1.25));
-    const hi = mx + (mx - lo) * 0.03, P = x => ((x - lo) / (hi - lo)) * 100, R = P(r);
-    const ind = ` nv${Math.min(nivel, 4)}${entra ? ' entra' : ''}`;
-    const eje = [[0, fmtMoney(lo), 'ini'], [P(mx), fmtMoney(mx), 'fin'], [R, 'Prom. ' + fmtMoney(r), 'prom']].filter(([x, , t]) => t === 'prom' || (t === 'ini' ? R > 38 : Math.abs(x - R) > 36));
-    html.push(`<li class="peje arbol${ind}"><span class="tree-sp"></span><div class="peje-wrap"><div class="peje-t">${esc(APERT_DIMS[d])} vs. ${esc(etiquetaPadre(ruta))}${prev ? ' · ' + esc(mesRefTxt(pRef)) : ''}</div><div class="peje-in">${eje.map(([x, l, t]) => `<span class="pe-${t}" style="left:${x.toFixed(2)}%">${esc(l)}</span>`).join('')}</div></div><span></span></li>`);
+    const idO = 'o»' + ruta.join('»') + '»' + d, verMedio = otros && ABIERTOS.has(idO);
+    const vals = hijos.map(x => (x === '__otros' ? otros : x).v).concat(verMedio ? medio.map(x => x.v) : [], r);
+    const eje = ejePrecio(vals, r), P = eje.P, R = P(r);
+    html.push(`<li class="peje arbol${ind}"><span class="tree-sp"></span><div class="peje-wrap"><div class="peje-in">${eje.html}</div>${nivel ? '' : PE_CAB}</div></li>`);
     const pintar = x => {
       const f = fila(x, d, nivel, ruta, marca, ind, P, R);
       if (f.abierto && !f.hoja) grupo(x.h, f.ruta2, nivel + 1, f.mk, RECIEN === f.id);
     };
     hijos.forEach(x => {
       if (x !== '__otros') return pintar(x);
-      const idO = 'o»' + ruta.join('»') + '»' + d;
       fila(otros, d, nivel, ruta, marca, ind, P, R, { otros: idO });
-      if (ABIERTOS.has(idO)) medio.forEach(pintar);
+      if (verMedio) medio.forEach(pintar);
     });
   };
   grupo(cur, [], 0, null, false);
   return `${cab}
-    <div class="pace-note" style="margin-bottom:10px"><i class="dot-line"></i>Cada nivel vs. el promedio de su nivel superior · orden por impacto en $</div>
-    <ul class="alist plist arbolp">${html.join('')}</ul>
-    <p class="map-nota" style="margin-top:8px">Categoría, marca, producto y calidad: precio promedio por unidad. Vendedor y cliente: precio a igual mix de productos, así el gap es solo de precio. En vendedores y clientes se ven los 3 que más bajan el precio, "Otros" (tocalo para abrirlo) y los 3 que más lo suben. Con "Detalle" se ve el impacto en $.</p>`;
+    <div class="pace-note" style="margin-bottom:10px"><i class="dot-line"></i>Cada apertura vs. su propio promedio${prev ? ' de ' + esc(mesRefTxt(pRef)) : ''}${niveles.length > 1 ? ' · ▶ muestra qué hay adentro' : ''}</div>
+    <ul class="alist plist px arbolp">${html.join('')}</ul>
+    <p class="map-nota" style="margin-top:8px">Precio promedio real = facturación ÷ m². A la derecha, los m² (en miles) y qué parte de esa apertura representan: cuanto mayor el mix, más pesa la fila en el promedio.${dim === 'cliente' ? ' Se ven los 10 clientes que más bajan el promedio, "Otros" (tocalo para abrirlo) y los 10 que más lo suben.' : ''} Con "Detalle" se ve el impacto en $ = (precio − promedio) × m².</p>`;
 }
 
 /** Proyección del período elegido: un mes → proyeccionMes; varios meses → lo vendido + la proyección del mes en curso. */
@@ -5125,7 +5096,7 @@ function mostrarArchivo() {
     <p>Elegí <b>pulso_datos.json</b> en la carpeta compartida de OneDrive. Se hace una sola vez: después se actualiza desde la app.</p>
     ${ARCH_ERR ? `<div class="warnbox" role="alert" style="margin:0 0 4px">${esc(ARCH_ERR)}</div>` : ''}
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Elegir archivo</button>
-    <p class="login-foot">Pulso Comercial · v0.61</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.62</p></div>`;
 }
 
 /* ============================================================================
@@ -5182,7 +5153,7 @@ function mostrarClave() {
       <input class="pin clave-in" id="claveIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PULSO-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Clave de acceso">
       <button class="btn btn-p" type="submit" id="claveOk">Ingresar</button>
     </form>
-    <p class="login-foot">Pulso Comercial · v0.61</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.62</p></div>`;
   $('#claveForm').onsubmit = ev => { ev.preventDefault(); validarClave($('#claveIn').value); };
 }
 /** Primera vez: prueba la clave contra el archivo publicado y, si abre, guarda todo. */
@@ -5253,7 +5224,7 @@ function mostrarConexion() {
     <h1>Conectate para seguir</h1>
     <p>Pasaron más de ${+acc.offlineDias || 7} días sin que este equipo se conecte. Por seguridad, conectate a internet para verificar tu acceso.</p>
     <button class="btn btn-p" data-act="cargar">${ico('refresh')} Reintentar</button>
-    <p class="login-foot">Pulso Comercial · v0.61</p></div>`;
+    <p class="login-foot">Pulso Comercial · v0.62</p></div>`;
 }
 /** Aviso en Inicio cuando la clave está por vencer. */
 function avisoClaveHTML() {
@@ -5294,7 +5265,7 @@ function mostrarLogin() {
         <button class="btn btn-p" type="submit">Ingresar</button>
       </form>`}`;
   }
-  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.61${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
+  el.innerHTML = `<div class="login-in">${h}<p class="login-foot">Pulso Comercial · v0.62${REG.activo() ? ' · los ingresos y el uso quedan registrados' : ''}</p></div>`;
   const f = $('#loginForm');
   if (f) {
     const pin = $('#loginPin');
@@ -5409,7 +5380,7 @@ function render() {
   if (clave !== ultimaVista) { ultimaVista = clave; animarBarras($('#scr-' + t)); }
   guardarUI();
 }
-function guardarUI() { store.set(KEY_UI, JSON.stringify({ metric: S.metric, pf: S.pf, fz: S.fz, vcX: S.vcX, vcY: S.vcY, vcInv: !!S.vcInv, vcTot: S.vcTot !== false, vcDesde: S.vcDesde || null, vcHasta: S.vcHasta || null, dimA: S.dimA, orden: S.orden, sim: S.sim, vista: S.vista, detalle: S.detalle, agrup: S.agrup, evol: S.evol, fxVs: S.fxVs, precioVs: S.precioVs, apertura: S.apertura, aperturaUB: S.aperturaUB, ubUnir: S.ubUnir, ubCols: S.ubCols, ubColsV: 2, moneda: S.moneda, mixCli: S.mixCli, anDia: !!S.anDia, mapDia: S.mapDia !== false, evMix: S.evMix, evUnir: S.evUnir })); }
+function guardarUI() { store.set(KEY_UI, JSON.stringify({ metric: S.metric, pf: S.pf, fz: S.fz, vcX: S.vcX, vcY: S.vcY, vcInv: !!S.vcInv, vcTot: S.vcTot !== false, vcDesde: S.vcDesde || null, vcHasta: S.vcHasta || null, dimA: S.dimA, orden: S.orden, sim: S.sim, vista: S.vista, detalle: S.detalle, agrup: S.agrup, evol: S.evol, fxVs: S.fxVs, precioVs: S.precioVs, apertura: S.apertura, apertDim: S.apertDim, aperturaUB: S.aperturaUB, ubUnir: S.ubUnir, ubCols: S.ubCols, ubColsV: 2, moneda: S.moneda, mixCli: S.mixCli, anDia: !!S.anDia, mapDia: S.mapDia !== false, evMix: S.evMix, evUnir: S.evUnir })); }
 
 /** v0.35 · "Info al 30/09/26 15:05 | act. 15:07": hasta cuándo llega la información (hora en que se extrajo
     de Power BI / se guardó el Excel) y cuándo se publicó. Si la publicación es de otro día, muestra también la fecha. */
@@ -5975,9 +5946,9 @@ function renderAnalisis() {
       <div class="vista-der">
       ${cliAcum() ? `<button class="link-btn" data-act="mixCli" aria-pressed="${S.mixCli}">${ico('mix', 'sm')} Mix</button>` : ''}
       <button class="link-btn" data-act="detalle" aria-pressed="${S.detalle}">${ico('list', 'sm')} Detalle</button>
-      ${S.metric === 'precio' && esAcum() && S.dimA === 'categoria' ? `<button class="link-btn" data-act="verApertura" aria-pressed="${!!S.verApertura}">${ico('sliders', 'sm')} Apertura${aperturaPersonalizada() ? ' · personalizada' : ''}</button>` : ''}</div></div>
+      ${S.metric === 'precio' && esAcum() ? `<button class="link-btn" data-act="verApertura" aria-pressed="${!!S.verApertura}">${ico('sliders', 'sm')} Apertura${aperturaPersonalizada() ? '<i class="pt" title="Personalizada"></i>' : ''}</button>` : ''}</div></div>
     ${cliAcum() ? leyendaCliAcum() : vsPrevActivo(S.dimA) ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Marca negra = ${anDia() ? `${esRango() ? 'total de' : 'promedio mensual de'} ${esc(lblPrevCompleto().replace('prom. ', ''))}, con lo vendido hasta el día ${diaRef()}` : esRango() ? `total de ${esc(lblPrevCompleto())} completo` : `promedio mensual de los 3 meses cerrados previos (${esc(lblPrevCompleto().replace('prom. ', ''))})`} (piso a superar) · debajo, la variación en % y absoluta</div>` : ''}
-    ${notaObjDia()}${boNota(S.f)}${S.metric === 'precio' && esAcum() ? (S.dimA === 'categoria' ? precioArbol() : precioPromedioLista(S.dimA)) : S.metric === 'precio' && !esAcum() ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Centro = precio objetivo · escala ±6%</div>
+    ${notaObjDia()}${boNota(S.f)}${S.metric === 'precio' && esAcum() ? precioArbol() : S.metric === 'precio' && !esAcum() ? `<div class="pace-note" style="margin-bottom:10px"><i></i>Centro = precio objetivo · escala ±6%</div>
     <ul class="rows">${rows.map(r => rowHTML(S.dimA, r, cal)).join('') || '<li class="card-s">Sin datos para este filtro.</li>'}</ul>`
     : `${S.dimA === 'categoria' ? marimekkoHTML(S.f) : cliAcum() ? (S.mixCli ? leyendaMix(S.f) : '') : leyendaMarcas(S.dimA)}<ul class="alist${cliAcum() ? ' cli-acum' + (S.detalle ? ' det' : '') : ''}">${(S.dimA === 'sku' ? arbolProducto(cal) : listaBarras(S.dimA, rows, cal, S.f)) || '<li class="card-s">Sin datos para este filtro.</li>'}</ul>`}`;
 }
@@ -6076,7 +6047,7 @@ function renderDatos() {
       <p><b>Operaciones sin producto comparable.</b> Ventas de productos que no se vendieron en el período de referencia: no entran en la comparación.</p>
       <p><b>Precio promedio.</b> Siempre ponderado: facturación ÷ m² (neto o con flete, según el selector Precio).</p>
     </details>
-    <p class="foot-note">Pulso Comercial · v0.61 · funciona sin conexión</p>`;
+    <p class="foot-note">Pulso Comercial · v0.62 · funciona sin conexión</p>`;
 }
 
 /* ---------- Normalización y validación de archivos ---------- */
@@ -6631,7 +6602,7 @@ document.addEventListener('click', ev => {
   switch (act) {
     case 'btnFiltros': case 'filtros': sheetFiltros(); break;
     case 'btnPerfil': sheetPerfil(); break;
-    case 'apreset': S.apertura = null; ABIERTOS.clear(); render(); break;
+    case 'apreset': if (S.dimA === 'categoria') S.apertura = null; else if (S.apertDim) delete S.apertDim[S.dimA]; ABIERTOS.clear(); render(); break;
     case 'bajoCli': sheetBajoPrecio('cliente'); break;
     case 'bajoSku': sheetBajoPrecio('sku'); break;
     case 'verMetricasUB': S.verMetricasUB = !S.verMetricasUB; renderUB(); break;
@@ -6728,7 +6699,7 @@ window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() =
    acceso nadie la ve. Sin conexión, la cola espera y se envía después. Nunca frena la app.
    ============================================================================ */
 const REG = (() => {
-  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.61';
+  const KEY_COLA = 'pulsoComercial.v1.registro', KEY_EQ = 'pulsoComercial.v1.equipo', MAX = 1000, VER = 'v0.62';
   const NOMBRES = { inicio: 'Inicio', analisis: 'Análisis', equipo: 'Equipo', mapa: 'Zonas', ub: 'UB', vc: 'VC', datos: 'Datos' };
   const REGRESO_MIN = 30;   // volver a la app después de 30 minutos cuenta como una apertura nueva
   let cola = [], enviando = false, tEnvio = null, ultSec = '', ocultoDesde = 0;
@@ -6792,7 +6763,7 @@ const REG = (() => {
    ============================================================================ */
 /** APK: versión mínima publicada en version.json (junto a la web). Si el APK es más viejo, no deja seguir.
     La última mínima conocida se recuerda, así no se esquiva sin conexión. */
-const VERSION_APP = '0.61', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
+const VERSION_APP = '0.62', KEY_APKMIN = 'pulsoComercial.v1.apkMin';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
 function pintarApkMin(min) {
   const vieja = !!min && verMenor(VERSION_APP, min); let el = $('#apkMin');
@@ -6882,7 +6853,7 @@ const TOUR = (() => {
     { c: 'Precios', k: 'analisisp', nuevo: 1, tab: 'inicio', antes: () => { enPrecio(); S.vista = 'obj'; S.dimA = 'marca'; }, sel: tab('analisis'), t: 'Los precios en Análisis', x: 'La métrica Precio también cambia las otras secciones.', a: 'Tocá Análisis', ok: () => S.tab === 'analisis',
       luego: { sel: () => $('#scr-analisis .rows > li') || $('#scr-analisis .alist > li'), t: 'Contra el objetivo', x: 'El centro de la barra es el precio objetivo: hacia la derecha estás por encima y hacia la izquierda, por debajo.' } },
     { c: 'Precios', k: 'promedio', nuevo: 1, tab: 'analisis', arriba: 1, antes: () => { S.metric = 'precio'; S.precioVs = 'curso'; S.vista = 'obj'; S.dimA = 'marca'; render(); }, sel: () => $('#vistaSeg [data-vista="acum"]'), t: 'Contra el promedio', x: 'La otra vista compara cada uno con el precio promedio de su grupo.', a: 'Tocá Vs. promedio', ok: () => S.vista === 'acum',
-      luego: { sel: () => $('#scr-analisis .prow'), t: 'La flecha es la diferencia', x: 'La línea marca el promedio. La flecha verde muestra cuánto lo superás y la roja, cuánto te falta. A la derecha están el precio y el %.' } },
+      luego: { sel: () => $('#scr-analisis .prow'), t: 'La flecha es la diferencia', x: 'La línea marca el promedio. La flecha verde muestra cuánto lo superás y la roja, cuánto te falta. Adentro están el precio y el %; a la derecha, los m² y su parte del total.' } },
     { c: 'Análisis', k: 'dim', tab: 'analisis', arriba: 1, antes: () => { S.metric = 'fact'; S.vista = 'obj'; render(); A.d0 = S.dimA; }, sel: () => $('#dimSeg'), t: 'Mirá la venta por donde quieras', x: 'Volvimos a Facturación. Elegí marca, categoría, producto, cliente o zona, y tocá cualquier barra para ver su detalle.', a: 'Elegí otra opción', ok: () => S.dimA !== A.d0 },
     { c: 'Equipo y clientes', k: 'equipo', tab: 'analisis', si: () => !esVend(), antes: deVuelta, sel: tab('equipo'), t: 'Cómo viene cada vendedor', x: 'El ranking del equipo, con el avance y la proyección de cada uno.', a: 'Tocá Equipo', ok: () => S.tab === 'equipo',
       luego: { sel: () => $('#scr-equipo .rows > li'), t: 'Una fila por persona', x: 'El anillo es el % logrado. Tocando una fila ves sus clientes y productos.' } },
@@ -7062,7 +7033,7 @@ const TOUR = (() => {
 
 (async function init() {
   controlApk();
-  try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; S.anDia = !!ui.anDia; S.mapDia = ui.mapDia !== false; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
+  try { const ui = JSON.parse(store.get(KEY_UI) || '{}'); if (typeof ui.sim === 'boolean') S.sim = ui.sim; S.anDia = !!ui.anDia; S.mapDia = ui.mapDia !== false; if (METRIC_NAME[ui.metric]) S.metric = ui.metric; if (ui.pf === 'flete') S.pf = 'flete'; if ([100, 120].includes(ui.fz)) S.fz = ui.fz; if (Array.isArray(ui.vcX)) S.vcX = ui.vcX; if (Array.isArray(ui.vcY)) S.vcY = ui.vcY; S.vcInv = !!ui.vcInv; S.vcTot = ui.vcTot !== false; if (ui.vcDesde) S.vcDesde = ui.vcDesde; if (ui.vcHasta) S.vcHasta = ui.vcHasta; if (DIMS_A[ui.dimA]) S.dimA = ui.dimA; if (ORDENES[ui.orden]) S.orden = ui.orden; if (ui.vista === 'acum' || ui.vista === 'obj') S.vista = ui.vista; if (typeof ui.detalle === 'boolean') S.detalle = ui.detalle; if (['dia', 'semana'].includes(ui.agrup)) S.agrup = ui.agrup; if (['total', 'categoria', 'marca'].includes(ui.evol)) S.evol = ui.evol; if (['obj', 'prev'].includes(ui.fxVs)) S.fxVs = ui.fxVs; if (['curso', 'prev'].includes(ui.precioVs)) S.precioVs = ui.precioVs; if (Array.isArray(ui.apertura)) S.apertura = ui.apertura; if (ui.apertDim && typeof ui.apertDim === 'object' && !Array.isArray(ui.apertDim)) S.apertDim = ui.apertDim; if (ui.moneda === 'USD') S.moneda = 'USD'; if (typeof ui.mixCli === 'boolean') S.mixCli = ui.mixCli; if (Array.isArray(ui.evMix)) S.evMix = ui.evMix; if (Array.isArray(ui.evUnir)) S.evUnir = ui.evUnir; if (Array.isArray(ui.aperturaUB)) S.aperturaUB = ui.aperturaUB; if (Array.isArray(ui.ubCols)) S.ubCols = ui.ubCols.includes('cost') || ui.ubColsV === 2 ? ui.ubCols : ui.ubCols.concat('cost'); if (Array.isArray(ui.ubUnir)) S.ubUnir = ui.ubUnir; } catch (e) { /* preferencias por defecto */ }
 aplicarLetra();
   let d = null, origen = 'Demo';
   try {
